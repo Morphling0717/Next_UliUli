@@ -31,6 +31,15 @@ export interface LiveLink {
   url: string;
   icon: string;
   color: string;
+  subtitleTag: string;
+  subtitleCn: string;
+}
+
+export interface NavMenuItem {
+  idx: string;
+  label: string;
+  cn: string;
+  href: string;
 }
 
 export interface EditableSiteConfig {
@@ -67,6 +76,40 @@ export interface EditableSiteConfig {
   system: {
     configUpdatedToast: string;
   };
+  entrance: {
+    eyebrow: string;
+    eyebrowOverdrive: string;
+    mainWord: string;
+    skipLabel: string;
+    skipKeyHint: string;
+    syncLabel: string;
+    statusSteps: string[];
+  };
+  navigation: {
+    brandTitle: string;
+    brandSub: string;
+    brandSubOverdrive: string;
+    liveOnlineBadge: string;
+    liveStandbyBadge: string;
+    menuOpenLabel: string;
+    menuCloseLabel: string;
+    drawerHeader: string;
+    menuLinks: NavMenuItem[];
+    drawerSysMailTag: string;
+    drawerSysGachaTag: string;
+    drawerSysGameTag: string;
+    gachaMenuLabel: string;
+    roomPrefix: string;
+    replayIntroLabel: string;
+    bilibiliLiveLabel: string;
+    bilibiliSpaceLabel: string;
+    bilibiliSpaceUrl: string;
+    dockOpenLabel: string;
+    dockCloseLabel: string;
+    dockGachaTitle: string;
+    dockGachaHint: string;
+    dockGameHint: string;
+  };
   hero: {
     code: string;
     title: string;
@@ -79,36 +122,116 @@ export interface EditableSiteConfig {
     statsLoadingText: string;
     statsErrorText: string;
     statsOfflineText: string;
+    ghostWord: string;
+    ghostWordOverdrive: string;
+    sideSignalText: string;
+    sideSignalOverdriveText: string;
+    sideRightText: string;
+    crestTag: string;
+    crestTagOverdrive: string;
+    telemetrySystemOnline: string;
+    telemetrySystemOverdrive: string;
+    telemetryLiveLabel: string;
+    telemetryStandbyLabel: string;
+    liveRoomBtnText: string;
+    marqueeOverdriveText: string;
+    marqueeLiveTemplate: string;
+    marqueeStandbyTemplate: string;
+    scrollIndexText: string;
   };
   model: {
+    sectionMeta: string;
     titlePrefix: string;
     titleSuffix: string;
     syncRate: string;
+    statusOnline: string;
+    statusOverdrive: string;
+    chamberGhostTitle: string;
+    chamberGhostTitleOverdrive: string;
+    chamberScanBadge: string;
+    chamberScanBadgeOverdrive: string;
+    lockPrefix: string;
+    detailSuffix: string;
+    calibrationReadyText: string;
+    rulerMarks: string[];
+    overrideActiveLabel: string;
+    overrideGaugePrefix: string;
+    chamberFooterLabel: string;
+    chamberInspectHint: string;
+    fullHdBtnLabel: string;
+    loupeIdleLabel: string;
+    loupeActiveLabel: string;
+    dossierTitle: string;
+    dossierFooter: string;
+    dossierUnlockBadge: string;
+    lightboxPrefix: string;
+    lightboxCloseLabel: string;
     details: DetailItem[];
     credits: CreditInfo[];
   };
   live: {
+    sectionMeta: string;
+    titlePrefix: string;
+    titleSuffix: string;
     title: string;
     roomId: string;
     roomPrefix: string;
+    roomPlatformTag: string;
+    sideRoomPrefix: string;
+    sideOnlineStatus: string;
+    sideStandbyStatus: string;
+    transmitterActiveText: string;
+    transmitterStandbyText: string;
     liveNowText: string;
     offlineText: string;
     scheduleTitle: string;
+    offDayPrefix: string;
     rulesTitle: string;
+    channelsHeaderEn: string;
+    channelsHeaderCn: string;
+    channelsCountUnit: string;
+    channelFallbackSub: string;
+    channelOpenLabel: string;
+    systemsHeader: string;
     gamePortalText: string;
+    gamePortalDesc: string;
+    mailCardTag: string;
+    gachaCardTitle: string;
+    gachaCardDesc: string;
     schedule: LiveSchedule;
     rules: string[];
     links: LiveLink[];
   };
   gallery: {
+    sectionMeta: string;
     titlePrefix: string;
     titleSuffix: string;
     scrollText: string;
     datePrefix: string;
+    submissionsUnit: string;
+    syncingFeedText: string;
+    durationPrefix: string;
+    watchBtnLabel: string;
+    scrollCuePrefix: string;
+    continueCueLabel: string;
+    desktopFeedHeader: string;
+    mobileFeedHeader: string;
+    openSpaceLabel: string;
+    fallbackMessage: string;
+    fallbackBtnLabel: string;
   };
   song_ui: {
+    sectionMeta: string;
     titlePrefix: string;
     titleSuffix: string;
+    tracksIndexedUnit: string;
+    sideHintText: string;
+    discCoreLabel: string;
+    previewDefaultLabel: string;
+    previewHiddenLabel: string;
+    previewEmptyTitle: string;
+    previewDefaultArtist: string;
+    previewEmptyDesc: string;
     serverText: string;
     serverOnline: string;
     serverOffline: string;
@@ -121,6 +244,9 @@ export interface EditableSiteConfig {
     emptyText: string;
     secretTag: string;
     copiedTag: string;
+    copyTag: string;
+    hiddenCategoryLabel: string;
+    hiddenArtistLabel: string;
     categories: SongCategory[];
   };
   games: {
@@ -136,11 +262,49 @@ export interface EditableSiteConfig {
     returnText: string;
   };
   videos: {
+    sectionMeta: string;
+    titlePrefix: string;
+    titleSuffix: string;
+    hiddenTitlePrefix: string;
+    hiddenTitleSuffix: string;
+    channelNormal: string;
+    channelHidden: string;
+    signalNormal: string;
+    signalHidden: string;
+    monitorStatusNormal: string;
+    monitorStatusHidden: string;
     hiddenTitle: string;
     unlockedTitle: string;
   };
   footer: {
     text: string;
+    finaleTitle: string;
+    finaleSubtitle: string;
+  };
+  pet: {
+    enabled: boolean;
+    name: string;
+    wakeupLabel: string;
+    minimizeTitle: string;
+    resetPosTitle: string;
+    talkTitle: string;
+    expressionTitle: string;
+    resetExpressionLabel: string;
+    loadingText: string;
+    expressionNames: {
+      key1: string;
+      key2: string;
+      key3: string;
+      key4: string;
+      key5: string;
+    };
+    greetings: string[];
+    headPatLines: string[];
+    pokeLines: string[];
+    dragLines: string[];
+    micLines: string[];
+    overdriveLine: string;
+    idleLines: string[];
   };
   notifications: {
     modelClicked: string;
@@ -239,6 +403,52 @@ export const DEFAULT_SITE_CONFIG: EditableSiteConfig = {
   system: {
     configUpdatedToast: "站点数据已更新，内容已自动刷新",
   },
+  entrance: {
+    eyebrow: "PROJECT BLUE MORPHO",
+    eyebrowOverdrive: "OVERDRIVE PROTOCOL",
+    mainWord: "SIGUA ULI",
+    skipLabel: "SKIP",
+    skipKeyHint: "ESC",
+    syncLabel: "SYNC",
+    statusSteps: [
+      "01 // GRID_CALIBRATION",
+      "02 // MORPHO_RESONANCE",
+      "03 // SIGNAL_LOCKED",
+      "04 // CURTAIN_IGNITION",
+    ],
+  },
+  navigation: {
+    brandTitle: "ULIULI",
+    brandSub: "BLUE MORPHO",
+    brandSubOverdrive: "OVERDRIVE",
+    liveOnlineBadge: "ON AIR",
+    liveStandbyBadge: "STANDBY",
+    menuOpenLabel: "MENU",
+    menuCloseLabel: "CLOSE",
+    drawerHeader: "PROJECT BLUE MORPHO // NAVIGATION",
+    menuLinks: [
+      { idx: "01", label: "STAGE", cn: "入梦主舞台", href: "#home" },
+      { idx: "02", label: "SPECIMEN", cn: "角色机能档案", href: "#model-section" },
+      { idx: "03", label: "LIVE_SIGNAL", cn: "直播信号与频道", href: "#live-section" },
+      { idx: "04", label: "SONG_DECK", cn: "点歌控制台", href: "#song-system" },
+      { idx: "05", label: "ARCHIVE", cn: "B站投稿影院", href: "#visual-archive" },
+      { idx: "06", label: "BROADCAST", cn: "站内影像监视器", href: "#video-feed" },
+    ],
+    drawerSysMailTag: "SYS // 01",
+    drawerSysGachaTag: "SYS // 02",
+    drawerSysGameTag: "SYS // 03",
+    gachaMenuLabel: "表情包扭蛋机",
+    roomPrefix: "ROOM //",
+    replayIntroLabel: "REPLAY INTRO",
+    bilibiliLiveLabel: "BILIBILI LIVE ↗",
+    bilibiliSpaceLabel: "BILIBILI SPACE ↗",
+    bilibiliSpaceUrl: "https://space.bilibili.com/3546779356235807",
+    dockOpenLabel: "SYS",
+    dockCloseLabel: "CLOSE",
+    dockGachaTitle: "扭蛋机",
+    dockGachaHint: "抽取收藏表情包",
+    dockGameHint: "名字大乱斗 · DGP",
+  },
   hero: {
     code: "PROJECT CODE: SIGUAULI",
     title: "“大家好。初次入梦，幸会”",
@@ -251,11 +461,50 @@ export const DEFAULT_SITE_CONFIG: EditableSiteConfig = {
     statsLoadingText: "SYNCING...",
     statsErrorText: "ERROR",
     statsOfflineText: "OFFLINE",
+    ghostWord: "BLUE MORPHO",
+    ghostWordOverdrive: "OVERDRIVE",
+    sideSignalText: "SIGNAL // NOCTURNAL STAGE",
+    sideSignalOverdriveText: "REALITY_LAYER // INVERTED",
+    sideRightText: "VIRTUAL IDOL // PROJECT BLUE MORPHO",
+    crestTag: "VIRTUAL SINGER // BLUE MORPHO",
+    crestTagOverdrive: "OVERDRIVE // ACTIVE",
+    telemetrySystemOnline: "SYS // ONLINE",
+    telemetrySystemOverdrive: "SYS // OVERDRIVE",
+    telemetryLiveLabel: "● LIVE NOW",
+    telemetryStandbyLabel: "○ STANDBY",
+    liveRoomBtnText: "LIVE ROOM",
+    marqueeOverdriveText: "PROTOCOL OVERDRIVE ACTIVE // HIDDEN STAGE UNLOCKED",
+    marqueeLiveTemplate: "ON AIR NOW // BILIBILI ROOM {roomId}",
+    marqueeStandbyTemplate: "BILIBILI LIVE ROOM {roomId} // {schedule}",
+    scrollIndexText: "01 / 06",
   },
   model: {
+    sectionMeta: "ACT 02 // SPECIMEN ANATOMY",
     titlePrefix: "PROJECT",
     titleSuffix: "_DATA",
     syncRate: "SYNC_RATE: 100%",
+    statusOnline: "STATUS // SPECIMEN ONLINE",
+    statusOverdrive: "STATUS // OVERDRIVE UNLOCKED",
+    chamberGhostTitle: "MORPHO",
+    chamberGhostTitleOverdrive: "OVERDRIVE",
+    chamberScanBadge: "OPTICAL_SCAN // LIVE",
+    chamberScanBadgeOverdrive: "OVERDRIVE // ACTIVE",
+    lockPrefix: "LOCK //",
+    detailSuffix: "_DETAIL",
+    calibrationReadyText: "CALIBRATION // READY",
+    rulerMarks: ["180 CM", "150 CM", "120 CM", "090 CM", "060 CM", "030 CM"],
+    overrideActiveLabel: "OVERRIDE // ACTIVE",
+    overrideGaugePrefix: "OVERRIDE GAUGE //",
+    chamberFooterLabel: "SIGUA ULI // HOLOGRAPHIC SPECIMEN",
+    chamberInspectHint: "SELECT NODE TO INSPECT",
+    fullHdBtnLabel: "FULL HD",
+    loupeIdleLabel: "HOVER LOUPE · 1.0X",
+    loupeActiveLabel: "MAG // 2.15X",
+    dossierTitle: "PRODUCTION DOSSIER",
+    dossierFooter: "PROJECT BLUE MORPHO · SPECIMEN SHEET",
+    dossierUnlockBadge: "OVERDRIVE ARCHIVE UNLOCKED",
+    lightboxPrefix: "SPECIMEN MAGNIFIER //",
+    lightboxCloseLabel: "CLOSE [ESC]",
     details: [
       { id: "MIC", img: "pic/mic_detail.jpg" },
       { id: "THIGH", img: "pic/optic_detail.jpg" },
@@ -284,14 +533,34 @@ export const DEFAULT_SITE_CONFIG: EditableSiteConfig = {
     ],
   },
   live: {
+    sectionMeta: "ACT 03 // LIVE SIGNAL & CHANNELS",
+    titlePrefix: "LIVE_",
+    titleSuffix: "SIGNAL",
     title: "直播状态",
     roomId: "1900561793",
     roomPrefix: "Room:",
+    roomPlatformTag: "BILIBILI LIVE",
+    sideRoomPrefix: "BILIBILI ROOM //",
+    sideOnlineStatus: "SIGNAL LOCKED · ON AIR",
+    sideStandbyStatus: "STANDBY · AWAITING BROADCAST",
+    transmitterActiveText: "TRANSMISSION ACTIVE",
+    transmitterStandbyText: "TRANSMITTER STANDBY",
     liveNowText: "LIVE NOW",
     offlineText: "OFFLINE",
     scheduleTitle: "直播时间",
+    offDayPrefix: "OFF //",
     rulesTitle: "点歌规则",
+    channelsHeaderEn: "CURATED CHANNELS",
+    channelsHeaderCn: "B站官方合集",
+    channelsCountUnit: "SERIES",
+    channelFallbackSub: "BILIBILI OFFICIAL SEASON",
+    channelOpenLabel: "OPEN ↗",
+    systemsHeader: "INTERACTIVE MODULES // 站内互动终端",
     gamePortalText: "小游戏传送门",
+    gamePortalDesc: "名字大乱斗 V4 · 欲望大奖赛 DGP 模拟器",
+    mailCardTag: "MAIL_BOX",
+    gachaCardTitle: "表情包扭蛋机 // GACHA",
+    gachaCardDesc: "领币抽卡 · 库存收藏 · 兑换码系统",
     schedule: {
       morning: "早场: 10:00 - 13:00",
       evening: "晚场: 17:00 - 20:00",
@@ -304,30 +573,57 @@ export const DEFAULT_SITE_CONFIG: EditableSiteConfig = {
         url: "https://space.bilibili.com/3546779356235807/lists/5897743?type=season",
         icon: "Music",
         color: "pink",
+        subtitleTag: "VOCAL ARCHIVE",
+        subtitleCn: "直播歌切与翻唱合集",
       },
       {
         title: "丝瓜切片煮",
         url: "https://space.bilibili.com/3546779356235807/lists/5897583?type=season",
         icon: "Video",
         color: "cyan",
+        subtitleTag: "HIGHLIGHT CLIPS",
+        subtitleCn: "高浓度直播现场切片",
       },
       {
         title: "蝶梦聆境",
         url: "https://space.bilibili.com/3546779356235807/lists/5897534?type=season",
         icon: "Sparkles",
         color: "purple",
+        subtitleTag: "MIDNIGHT RADIO",
+        subtitleCn: "晚间电台与听书入眠",
       },
     ],
   },
   gallery: {
+    sectionMeta: "ACT 05 // BILIBILI ARCHIVE CINEMA",
     titlePrefix: "VISUAL",
     titleSuffix: "_ARCHIVE",
     scrollText: "SCROLL TO EXPLORE >>>",
     datePrefix: "DATE //",
+    submissionsUnit: "LIVE SUBMISSIONS",
+    syncingFeedText: "SYNCING BILIBILI FEED",
+    durationPrefix: "LEN //",
+    watchBtnLabel: "WATCH ON BILIBILI",
+    scrollCuePrefix: "SCROLL ·",
+    continueCueLabel: "CONTINUE ↓",
+    desktopFeedHeader: "COMPLETE FEED // 全部最新投稿",
+    mobileFeedHeader: "RECENT FEED // 近期投稿",
+    openSpaceLabel: "OPEN BILIBILI SPACE",
+    fallbackMessage: "/// WAITING FOR BILIBILI UPSTREAM SIGNAL — VISIT SPACE DIRECTLY ///",
+    fallbackBtnLabel: "BILIBILI SPACE",
   },
   song_ui: {
+    sectionMeta: "ACT 04 // SETLIST TERMINAL",
     titlePrefix: "SONG",
     titleSuffix: "_DATABASE",
+    tracksIndexedUnit: "TRACKS INDEXED",
+    sideHintText: "CLICK ANY TRACK TO COPY CHAT COMMAND",
+    discCoreLabel: "ULI",
+    previewDefaultLabel: "NOW TARGETING // SETLIST DECK",
+    previewHiddenLabel: "CLASSIFIED // HIDDEN TRACK",
+    previewEmptyTitle: "等待载入曲库",
+    previewDefaultArtist: "SIGUA ULI ARCHIVE",
+    previewEmptyDesc: "请在后台添加歌曲或等待同步",
     serverText: "SERVER:",
     serverOnline: "ONLINE",
     serverOffline: "OFFLINE",
@@ -340,6 +636,9 @@ export const DEFAULT_SITE_CONFIG: EditableSiteConfig = {
     emptyText: "/// DATA NOT FOUND ///",
     secretTag: "SECRET",
     copiedTag: "COPIED",
+    copyTag: "COPY",
+    hiddenCategoryLabel: "CLASSIFIED",
+    hiddenArtistLabel: "UNKNOWN_ENTITY",
     categories: [
       { id: "all", label: "ALL" },
       { id: "gufeng", label: "ANCIENT" },
@@ -361,11 +660,76 @@ export const DEFAULT_SITE_CONFIG: EditableSiteConfig = {
     returnText: "RETURN TO LOBBY",
   },
   videos: {
+    sectionMeta: "ACT 06 // LOCAL BROADCAST MONITOR",
+    titlePrefix: "SYSTEM_",
+    titleSuffix: "FEED",
+    hiddenTitlePrefix: "HIDDEN_",
+    hiddenTitleSuffix: "ARCHIVE",
+    channelNormal: "CH-01 // STAGE LOOP",
+    channelHidden: "CH-99 // OVERDRIVE STREAM",
+    signalNormal: "LOCAL SIGNAL · 16:9",
+    signalHidden: "AUDIO UNLOCKED · 00:56",
+    monitorStatusNormal: "LIVE_LOOP // READY",
+    monitorStatusHidden: "PROTOCOL_02 // ACTIVE",
     hiddenTitle: "🔓 HIDDEN_ARCHIVE_UNLOCKED",
     unlockedTitle: "📺 SYSTEM_VIDEO_FEED",
   },
   footer: {
     text: "© 2025 PROJECT BLUE MORPHO | 丝瓜Uli & 水人Morphling",
+    finaleTitle: "BLUE MORPHO",
+    finaleSubtitle: "",
+  },
+  pet: {
+    enabled: true,
+    name: "Q版丝瓜",
+    wakeupLabel: "唤醒丝瓜",
+    minimizeTitle: "收起桌宠",
+    resetPosTitle: "回到默认位置",
+    talkTitle: "戳一戳",
+    expressionTitle: "切换表情",
+    resetExpressionLabel: "默认",
+    loadingText: "正在唤醒 Q版丝瓜...",
+    expressionNames: {
+      key1: "流汗",
+      key2: "嘻嘻",
+      key3: "豆豆眼",
+      key4: "撅嘴",
+      key5: "麦克风",
+    },
+    greetings: [
+      "欢迎来到蓝蝶舞台，今天想听什么歌呀？",
+      "初次入梦，幸会！我可以陪你逛逛网站哦～",
+      "小丝瓜已上线！摸摸头或者点我可以互动哦～",
+    ],
+    headPatLines: [
+      "嘿嘿，摸头好舒服～",
+      "再摸一下呆毛要翘起来啦！",
+      "收到来自你的摸头能量！",
+      "嘻嘻，感觉今天能多唱三首歌～",
+    ],
+    pokeLines: [
+      "呀，干嘛戳我！",
+      "点歌台在下面哦，快去挑一首吧～",
+      "嗯哼？被你发现了～",
+      "嘻嘻，要听我清唱一段吗？",
+    ],
+    dragLines: [
+      "哇啊——被拎起来啦！",
+      "轻点轻点，蝴蝶耳朵要晃晕了～",
+      "要带我去哪边逛逛呀？",
+    ],
+    micLines: [
+      "麦克风就位！随时可以开唱～",
+      "试音试音，1、2、3，蓝蝶舞台准备完毕！",
+      "点一首歌吧，小丝瓜给你打拍子～",
+    ],
+    overdriveLine: "哇！隐藏协议被你触发啦，欢迎来到里世界舞台！",
+    idleLines: [
+      "点右上角 MENU 可以快速跳转各个板块哦～",
+      "拖着我可以把我放到屏幕任何角落～",
+      "鼠标动来动去，我的眼睛也会跟着你看哦！",
+      "去点歌台试试手气，说不定能触发隐藏彩蛋～",
+    ],
   },
   notifications: {
     modelClicked: "MODEL CLICKED",
@@ -509,15 +873,60 @@ function normalizeCreditsArray(value: unknown, fallback: CreditInfo[]): CreditIn
   });
 }
 
+function normalizeNonEmptyStringArray(value: unknown, fallback: string[]): string[] {
+  if (!Array.isArray(value)) return [...fallback];
+  const normalized = value
+    .map((item) => (typeof item === "string" ? item.trim() : ""))
+    .filter(Boolean);
+  return normalized.length > 0 ? normalized : [...fallback];
+}
+
+function normalizeNavMenuLinks(value: unknown, fallback: NavMenuItem[]): NavMenuItem[] {
+  if (!Array.isArray(value)) return clone(fallback);
+  const normalized = value
+    .map((item, index) => {
+      const record = isRecord(item) ? item : {};
+      const fb = fallback[index];
+      const idx = normalizeOptionalString(
+        record.idx,
+        fb?.idx ?? String(index + 1).padStart(2, "0"),
+      ).trim();
+      const label = normalizeOptionalString(record.label, fb?.label ?? "").trim();
+      const cn = normalizeOptionalString(record.cn, fb?.cn ?? "").trim();
+      const href = normalizeOptionalString(record.href, fb?.href ?? "#home").trim();
+      return label || cn
+        ? {
+            idx: idx || String(index + 1).padStart(2, "0"),
+            label,
+            cn,
+            href: href || "#home",
+          }
+        : null;
+    })
+    .filter((item): item is NavMenuItem => Boolean(item));
+  return normalized.length > 0 ? normalized : clone(fallback);
+}
+
 function normalizeLiveLinks(value: unknown, fallback: LiveLink[]): LiveLink[] {
   if (!Array.isArray(value)) return clone(fallback);
   return value.map((item, index) => {
     const record = isRecord(item) ? item : {};
+    const title = normalizeOptionalString(record.title, fallback[index]?.title ?? "");
+    const matchedFallback =
+      fallback.find((f) => f.title === title) ?? fallback[index];
     return {
-      title: normalizeOptionalString(record.title, fallback[index]?.title ?? ""),
-      url: normalizeOptionalString(record.url, fallback[index]?.url ?? ""),
-      icon: normalizeNonEmptyString(record.icon, fallback[index]?.icon ?? "Music"),
-      color: normalizeNonEmptyString(record.color, fallback[index]?.color ?? "cyan"),
+      title,
+      url: normalizeOptionalString(record.url, matchedFallback?.url ?? ""),
+      icon: normalizeNonEmptyString(record.icon, matchedFallback?.icon ?? "Music"),
+      color: normalizeNonEmptyString(record.color, matchedFallback?.color ?? "cyan"),
+      subtitleTag: normalizeOptionalString(
+        record.subtitleTag,
+        matchedFallback?.subtitleTag ?? "",
+      ),
+      subtitleCn: normalizeOptionalString(
+        record.subtitleCn,
+        matchedFallback?.subtitleCn ?? "",
+      ),
     };
   });
 }
@@ -614,6 +1023,103 @@ export function sanitizeEditableSiteConfig(raw: unknown): EditableSiteConfig {
         d.system.configUpdatedToast,
       ),
     },
+    entrance: {
+      eyebrow: normalizeNonEmptyString(merged.entrance.eyebrow, d.entrance.eyebrow),
+      eyebrowOverdrive: normalizeNonEmptyString(
+        merged.entrance.eyebrowOverdrive,
+        d.entrance.eyebrowOverdrive,
+      ),
+      mainWord: normalizeNonEmptyString(merged.entrance.mainWord, d.entrance.mainWord),
+      skipLabel: normalizeNonEmptyString(merged.entrance.skipLabel, d.entrance.skipLabel),
+      skipKeyHint: normalizeNonEmptyString(merged.entrance.skipKeyHint, d.entrance.skipKeyHint),
+      syncLabel: normalizeNonEmptyString(merged.entrance.syncLabel, d.entrance.syncLabel),
+      statusSteps: normalizeNonEmptyStringArray(
+        merged.entrance.statusSteps,
+        d.entrance.statusSteps,
+      ),
+    },
+    navigation: {
+      brandTitle: normalizeNonEmptyString(merged.navigation.brandTitle, d.navigation.brandTitle),
+      brandSub: normalizeNonEmptyString(merged.navigation.brandSub, d.navigation.brandSub),
+      brandSubOverdrive: normalizeNonEmptyString(
+        merged.navigation.brandSubOverdrive,
+        d.navigation.brandSubOverdrive,
+      ),
+      liveOnlineBadge: normalizeNonEmptyString(
+        merged.navigation.liveOnlineBadge,
+        d.navigation.liveOnlineBadge,
+      ),
+      liveStandbyBadge: normalizeNonEmptyString(
+        merged.navigation.liveStandbyBadge,
+        d.navigation.liveStandbyBadge,
+      ),
+      menuOpenLabel: normalizeNonEmptyString(
+        merged.navigation.menuOpenLabel,
+        d.navigation.menuOpenLabel,
+      ),
+      menuCloseLabel: normalizeNonEmptyString(
+        merged.navigation.menuCloseLabel,
+        d.navigation.menuCloseLabel,
+      ),
+      drawerHeader: normalizeNonEmptyString(
+        merged.navigation.drawerHeader,
+        d.navigation.drawerHeader,
+      ),
+      menuLinks: normalizeNavMenuLinks(merged.navigation.menuLinks, d.navigation.menuLinks),
+      drawerSysMailTag: normalizeNonEmptyString(
+        merged.navigation.drawerSysMailTag,
+        d.navigation.drawerSysMailTag,
+      ),
+      drawerSysGachaTag: normalizeNonEmptyString(
+        merged.navigation.drawerSysGachaTag,
+        d.navigation.drawerSysGachaTag,
+      ),
+      drawerSysGameTag: normalizeNonEmptyString(
+        merged.navigation.drawerSysGameTag,
+        d.navigation.drawerSysGameTag,
+      ),
+      gachaMenuLabel: normalizeNonEmptyString(
+        merged.navigation.gachaMenuLabel,
+        d.navigation.gachaMenuLabel,
+      ),
+      roomPrefix: normalizeNonEmptyString(merged.navigation.roomPrefix, d.navigation.roomPrefix),
+      replayIntroLabel: normalizeNonEmptyString(
+        merged.navigation.replayIntroLabel,
+        d.navigation.replayIntroLabel,
+      ),
+      bilibiliLiveLabel: normalizeNonEmptyString(
+        merged.navigation.bilibiliLiveLabel,
+        d.navigation.bilibiliLiveLabel,
+      ),
+      bilibiliSpaceLabel: normalizeNonEmptyString(
+        merged.navigation.bilibiliSpaceLabel,
+        d.navigation.bilibiliSpaceLabel,
+      ),
+      bilibiliSpaceUrl: normalizeNonEmptyString(
+        merged.navigation.bilibiliSpaceUrl,
+        d.navigation.bilibiliSpaceUrl,
+      ),
+      dockOpenLabel: normalizeNonEmptyString(
+        merged.navigation.dockOpenLabel,
+        d.navigation.dockOpenLabel,
+      ),
+      dockCloseLabel: normalizeNonEmptyString(
+        merged.navigation.dockCloseLabel,
+        d.navigation.dockCloseLabel,
+      ),
+      dockGachaTitle: normalizeNonEmptyString(
+        merged.navigation.dockGachaTitle,
+        d.navigation.dockGachaTitle,
+      ),
+      dockGachaHint: normalizeNonEmptyString(
+        merged.navigation.dockGachaHint,
+        d.navigation.dockGachaHint,
+      ),
+      dockGameHint: normalizeNonEmptyString(
+        merged.navigation.dockGameHint,
+        d.navigation.dockGameHint,
+      ),
+    },
     hero: {
       code: normalizeNonEmptyString(merged.hero.code, d.hero.code),
       title: normalizeNonEmptyString(merged.hero.title, d.hero.title),
@@ -632,23 +1138,178 @@ export function sanitizeEditableSiteConfig(raw: unknown): EditableSiteConfig {
         merged.hero.statsOfflineText,
         d.hero.statsOfflineText,
       ),
+      ghostWord: normalizeNonEmptyString(merged.hero.ghostWord, d.hero.ghostWord),
+      ghostWordOverdrive: normalizeNonEmptyString(
+        merged.hero.ghostWordOverdrive,
+        d.hero.ghostWordOverdrive,
+      ),
+      sideSignalText: normalizeNonEmptyString(merged.hero.sideSignalText, d.hero.sideSignalText),
+      sideSignalOverdriveText: normalizeNonEmptyString(
+        merged.hero.sideSignalOverdriveText,
+        d.hero.sideSignalOverdriveText,
+      ),
+      sideRightText: normalizeNonEmptyString(merged.hero.sideRightText, d.hero.sideRightText),
+      crestTag: normalizeNonEmptyString(merged.hero.crestTag, d.hero.crestTag),
+      crestTagOverdrive: normalizeNonEmptyString(
+        merged.hero.crestTagOverdrive,
+        d.hero.crestTagOverdrive,
+      ),
+      telemetrySystemOnline: normalizeNonEmptyString(
+        merged.hero.telemetrySystemOnline,
+        d.hero.telemetrySystemOnline,
+      ),
+      telemetrySystemOverdrive: normalizeNonEmptyString(
+        merged.hero.telemetrySystemOverdrive,
+        d.hero.telemetrySystemOverdrive,
+      ),
+      telemetryLiveLabel: normalizeNonEmptyString(
+        merged.hero.telemetryLiveLabel,
+        d.hero.telemetryLiveLabel,
+      ),
+      telemetryStandbyLabel: normalizeNonEmptyString(
+        merged.hero.telemetryStandbyLabel,
+        d.hero.telemetryStandbyLabel,
+      ),
+      liveRoomBtnText: normalizeNonEmptyString(merged.hero.liveRoomBtnText, d.hero.liveRoomBtnText),
+      marqueeOverdriveText: normalizeNonEmptyString(
+        merged.hero.marqueeOverdriveText,
+        d.hero.marqueeOverdriveText,
+      ),
+      marqueeLiveTemplate: normalizeNonEmptyString(
+        merged.hero.marqueeLiveTemplate,
+        d.hero.marqueeLiveTemplate,
+      ),
+      marqueeStandbyTemplate: normalizeNonEmptyString(
+        merged.hero.marqueeStandbyTemplate,
+        d.hero.marqueeStandbyTemplate,
+      ),
+      scrollIndexText: normalizeNonEmptyString(merged.hero.scrollIndexText, d.hero.scrollIndexText),
     },
     model: {
+      sectionMeta: normalizeNonEmptyString(merged.model.sectionMeta, d.model.sectionMeta),
       titlePrefix: normalizeNonEmptyString(merged.model.titlePrefix, d.model.titlePrefix),
       titleSuffix: normalizeNonEmptyString(merged.model.titleSuffix, d.model.titleSuffix),
       syncRate: normalizeNonEmptyString(merged.model.syncRate, d.model.syncRate),
+      statusOnline: normalizeNonEmptyString(merged.model.statusOnline, d.model.statusOnline),
+      statusOverdrive: normalizeNonEmptyString(
+        merged.model.statusOverdrive,
+        d.model.statusOverdrive,
+      ),
+      chamberGhostTitle: normalizeNonEmptyString(
+        merged.model.chamberGhostTitle,
+        d.model.chamberGhostTitle,
+      ),
+      chamberGhostTitleOverdrive: normalizeNonEmptyString(
+        merged.model.chamberGhostTitleOverdrive,
+        d.model.chamberGhostTitleOverdrive,
+      ),
+      chamberScanBadge: normalizeNonEmptyString(
+        merged.model.chamberScanBadge,
+        d.model.chamberScanBadge,
+      ),
+      chamberScanBadgeOverdrive: normalizeNonEmptyString(
+        merged.model.chamberScanBadgeOverdrive,
+        d.model.chamberScanBadgeOverdrive,
+      ),
+      lockPrefix: normalizeNonEmptyString(merged.model.lockPrefix, d.model.lockPrefix),
+      detailSuffix: normalizeNonEmptyString(merged.model.detailSuffix, d.model.detailSuffix),
+      calibrationReadyText: normalizeNonEmptyString(
+        merged.model.calibrationReadyText,
+        d.model.calibrationReadyText,
+      ),
+      rulerMarks: normalizeRulesArray(merged.model.rulerMarks, d.model.rulerMarks),
+      overrideActiveLabel: normalizeNonEmptyString(
+        merged.model.overrideActiveLabel,
+        d.model.overrideActiveLabel,
+      ),
+      overrideGaugePrefix: normalizeNonEmptyString(
+        merged.model.overrideGaugePrefix,
+        d.model.overrideGaugePrefix,
+      ),
+      chamberFooterLabel: normalizeNonEmptyString(
+        merged.model.chamberFooterLabel,
+        d.model.chamberFooterLabel,
+      ),
+      chamberInspectHint: normalizeNonEmptyString(
+        merged.model.chamberInspectHint,
+        d.model.chamberInspectHint,
+      ),
+      fullHdBtnLabel: normalizeNonEmptyString(merged.model.fullHdBtnLabel, d.model.fullHdBtnLabel),
+      loupeIdleLabel: normalizeNonEmptyString(merged.model.loupeIdleLabel, d.model.loupeIdleLabel),
+      loupeActiveLabel: normalizeNonEmptyString(
+        merged.model.loupeActiveLabel,
+        d.model.loupeActiveLabel,
+      ),
+      dossierTitle: normalizeNonEmptyString(merged.model.dossierTitle, d.model.dossierTitle),
+      dossierFooter: normalizeNonEmptyString(merged.model.dossierFooter, d.model.dossierFooter),
+      dossierUnlockBadge: normalizeNonEmptyString(
+        merged.model.dossierUnlockBadge,
+        d.model.dossierUnlockBadge,
+      ),
+      lightboxPrefix: normalizeNonEmptyString(merged.model.lightboxPrefix, d.model.lightboxPrefix),
+      lightboxCloseLabel: normalizeNonEmptyString(
+        merged.model.lightboxCloseLabel,
+        d.model.lightboxCloseLabel,
+      ),
       details: normalizeDetailsArray(merged.model.details, d.model.details),
       credits: normalizeCreditsArray(merged.model.credits, d.model.credits),
     },
     live: {
+      sectionMeta: normalizeNonEmptyString(merged.live.sectionMeta, d.live.sectionMeta),
+      titlePrefix: normalizeNonEmptyString(merged.live.titlePrefix, d.live.titlePrefix),
+      titleSuffix: normalizeNonEmptyString(merged.live.titleSuffix, d.live.titleSuffix),
       title: normalizeNonEmptyString(merged.live.title, d.live.title),
       roomId: normalizeNonEmptyString(merged.live.roomId, d.live.roomId),
       roomPrefix: normalizeNonEmptyString(merged.live.roomPrefix, d.live.roomPrefix),
+      roomPlatformTag: normalizeNonEmptyString(merged.live.roomPlatformTag, d.live.roomPlatformTag),
+      sideRoomPrefix: normalizeNonEmptyString(merged.live.sideRoomPrefix, d.live.sideRoomPrefix),
+      sideOnlineStatus: normalizeNonEmptyString(
+        merged.live.sideOnlineStatus,
+        d.live.sideOnlineStatus,
+      ),
+      sideStandbyStatus: normalizeNonEmptyString(
+        merged.live.sideStandbyStatus,
+        d.live.sideStandbyStatus,
+      ),
+      transmitterActiveText: normalizeNonEmptyString(
+        merged.live.transmitterActiveText,
+        d.live.transmitterActiveText,
+      ),
+      transmitterStandbyText: normalizeNonEmptyString(
+        merged.live.transmitterStandbyText,
+        d.live.transmitterStandbyText,
+      ),
       liveNowText: normalizeNonEmptyString(merged.live.liveNowText, d.live.liveNowText),
       offlineText: normalizeNonEmptyString(merged.live.offlineText, d.live.offlineText),
       scheduleTitle: normalizeNonEmptyString(merged.live.scheduleTitle, d.live.scheduleTitle),
+      offDayPrefix: normalizeNonEmptyString(merged.live.offDayPrefix, d.live.offDayPrefix),
       rulesTitle: normalizeNonEmptyString(merged.live.rulesTitle, d.live.rulesTitle),
+      channelsHeaderEn: normalizeNonEmptyString(
+        merged.live.channelsHeaderEn,
+        d.live.channelsHeaderEn,
+      ),
+      channelsHeaderCn: normalizeNonEmptyString(
+        merged.live.channelsHeaderCn,
+        d.live.channelsHeaderCn,
+      ),
+      channelsCountUnit: normalizeNonEmptyString(
+        merged.live.channelsCountUnit,
+        d.live.channelsCountUnit,
+      ),
+      channelFallbackSub: normalizeNonEmptyString(
+        merged.live.channelFallbackSub,
+        d.live.channelFallbackSub,
+      ),
+      channelOpenLabel: normalizeNonEmptyString(
+        merged.live.channelOpenLabel,
+        d.live.channelOpenLabel,
+      ),
+      systemsHeader: normalizeNonEmptyString(merged.live.systemsHeader, d.live.systemsHeader),
       gamePortalText: normalizeNonEmptyString(merged.live.gamePortalText, d.live.gamePortalText),
+      gamePortalDesc: normalizeNonEmptyString(merged.live.gamePortalDesc, d.live.gamePortalDesc),
+      mailCardTag: normalizeNonEmptyString(merged.live.mailCardTag, d.live.mailCardTag),
+      gachaCardTitle: normalizeNonEmptyString(merged.live.gachaCardTitle, d.live.gachaCardTitle),
+      gachaCardDesc: normalizeNonEmptyString(merged.live.gachaCardDesc, d.live.gachaCardDesc),
       schedule: {
         morning: normalizeNonEmptyString(merged.live.schedule.morning, d.live.schedule.morning),
         evening: normalizeNonEmptyString(merged.live.schedule.evening, d.live.schedule.evening),
@@ -658,14 +1319,83 @@ export function sanitizeEditableSiteConfig(raw: unknown): EditableSiteConfig {
       links: normalizeLiveLinks(merged.live.links, d.live.links),
     },
     gallery: {
+      sectionMeta: normalizeNonEmptyString(merged.gallery.sectionMeta, d.gallery.sectionMeta),
       titlePrefix: normalizeNonEmptyString(merged.gallery.titlePrefix, d.gallery.titlePrefix),
       titleSuffix: normalizeNonEmptyString(merged.gallery.titleSuffix, d.gallery.titleSuffix),
       scrollText: normalizeNonEmptyString(merged.gallery.scrollText, d.gallery.scrollText),
       datePrefix: normalizeNonEmptyString(merged.gallery.datePrefix, d.gallery.datePrefix),
+      submissionsUnit: normalizeNonEmptyString(
+        merged.gallery.submissionsUnit,
+        d.gallery.submissionsUnit,
+      ),
+      syncingFeedText: normalizeNonEmptyString(
+        merged.gallery.syncingFeedText,
+        d.gallery.syncingFeedText,
+      ),
+      durationPrefix: normalizeNonEmptyString(
+        merged.gallery.durationPrefix,
+        d.gallery.durationPrefix,
+      ),
+      watchBtnLabel: normalizeNonEmptyString(merged.gallery.watchBtnLabel, d.gallery.watchBtnLabel),
+      scrollCuePrefix: normalizeNonEmptyString(
+        merged.gallery.scrollCuePrefix,
+        d.gallery.scrollCuePrefix,
+      ),
+      continueCueLabel: normalizeNonEmptyString(
+        merged.gallery.continueCueLabel,
+        d.gallery.continueCueLabel,
+      ),
+      desktopFeedHeader: normalizeNonEmptyString(
+        merged.gallery.desktopFeedHeader,
+        d.gallery.desktopFeedHeader,
+      ),
+      mobileFeedHeader: normalizeNonEmptyString(
+        merged.gallery.mobileFeedHeader,
+        d.gallery.mobileFeedHeader,
+      ),
+      openSpaceLabel: normalizeNonEmptyString(
+        merged.gallery.openSpaceLabel,
+        d.gallery.openSpaceLabel,
+      ),
+      fallbackMessage: normalizeNonEmptyString(
+        merged.gallery.fallbackMessage,
+        d.gallery.fallbackMessage,
+      ),
+      fallbackBtnLabel: normalizeNonEmptyString(
+        merged.gallery.fallbackBtnLabel,
+        d.gallery.fallbackBtnLabel,
+      ),
     },
     song_ui: {
+      sectionMeta: normalizeNonEmptyString(merged.song_ui.sectionMeta, d.song_ui.sectionMeta),
       titlePrefix: normalizeNonEmptyString(merged.song_ui.titlePrefix, d.song_ui.titlePrefix),
       titleSuffix: normalizeNonEmptyString(merged.song_ui.titleSuffix, d.song_ui.titleSuffix),
+      tracksIndexedUnit: normalizeNonEmptyString(
+        merged.song_ui.tracksIndexedUnit,
+        d.song_ui.tracksIndexedUnit,
+      ),
+      sideHintText: normalizeNonEmptyString(merged.song_ui.sideHintText, d.song_ui.sideHintText),
+      discCoreLabel: normalizeNonEmptyString(merged.song_ui.discCoreLabel, d.song_ui.discCoreLabel),
+      previewDefaultLabel: normalizeNonEmptyString(
+        merged.song_ui.previewDefaultLabel,
+        d.song_ui.previewDefaultLabel,
+      ),
+      previewHiddenLabel: normalizeNonEmptyString(
+        merged.song_ui.previewHiddenLabel,
+        d.song_ui.previewHiddenLabel,
+      ),
+      previewEmptyTitle: normalizeNonEmptyString(
+        merged.song_ui.previewEmptyTitle,
+        d.song_ui.previewEmptyTitle,
+      ),
+      previewDefaultArtist: normalizeNonEmptyString(
+        merged.song_ui.previewDefaultArtist,
+        d.song_ui.previewDefaultArtist,
+      ),
+      previewEmptyDesc: normalizeNonEmptyString(
+        merged.song_ui.previewEmptyDesc,
+        d.song_ui.previewEmptyDesc,
+      ),
       serverText: normalizeNonEmptyString(merged.song_ui.serverText, d.song_ui.serverText),
       serverOnline: normalizeNonEmptyString(merged.song_ui.serverOnline, d.song_ui.serverOnline),
       serverOffline: normalizeNonEmptyString(
@@ -687,6 +1417,15 @@ export function sanitizeEditableSiteConfig(raw: unknown): EditableSiteConfig {
       emptyText: normalizeNonEmptyString(merged.song_ui.emptyText, d.song_ui.emptyText),
       secretTag: normalizeNonEmptyString(merged.song_ui.secretTag, d.song_ui.secretTag),
       copiedTag: normalizeNonEmptyString(merged.song_ui.copiedTag, d.song_ui.copiedTag),
+      copyTag: normalizeNonEmptyString(merged.song_ui.copyTag, d.song_ui.copyTag),
+      hiddenCategoryLabel: normalizeNonEmptyString(
+        merged.song_ui.hiddenCategoryLabel,
+        d.song_ui.hiddenCategoryLabel,
+      ),
+      hiddenArtistLabel: normalizeNonEmptyString(
+        merged.song_ui.hiddenArtistLabel,
+        d.song_ui.hiddenArtistLabel,
+      ),
       categories: normalizeCategories(merged.song_ui.categories, d.song_ui.categories),
     },
     games: {
@@ -708,11 +1447,89 @@ export function sanitizeEditableSiteConfig(raw: unknown): EditableSiteConfig {
       returnText: normalizeNonEmptyString(merged.games.returnText, d.games.returnText),
     },
     videos: {
+      sectionMeta: normalizeNonEmptyString(merged.videos.sectionMeta, d.videos.sectionMeta),
+      titlePrefix: normalizeNonEmptyString(merged.videos.titlePrefix, d.videos.titlePrefix),
+      titleSuffix: normalizeNonEmptyString(merged.videos.titleSuffix, d.videos.titleSuffix),
+      hiddenTitlePrefix: normalizeNonEmptyString(
+        merged.videos.hiddenTitlePrefix,
+        d.videos.hiddenTitlePrefix,
+      ),
+      hiddenTitleSuffix: normalizeNonEmptyString(
+        merged.videos.hiddenTitleSuffix,
+        d.videos.hiddenTitleSuffix,
+      ),
+      channelNormal: normalizeNonEmptyString(merged.videos.channelNormal, d.videos.channelNormal),
+      channelHidden: normalizeNonEmptyString(merged.videos.channelHidden, d.videos.channelHidden),
+      signalNormal: normalizeNonEmptyString(merged.videos.signalNormal, d.videos.signalNormal),
+      signalHidden: normalizeNonEmptyString(merged.videos.signalHidden, d.videos.signalHidden),
+      monitorStatusNormal: normalizeNonEmptyString(
+        merged.videos.monitorStatusNormal,
+        d.videos.monitorStatusNormal,
+      ),
+      monitorStatusHidden: normalizeNonEmptyString(
+        merged.videos.monitorStatusHidden,
+        d.videos.monitorStatusHidden,
+      ),
       hiddenTitle: normalizeNonEmptyString(merged.videos.hiddenTitle, d.videos.hiddenTitle),
       unlockedTitle: normalizeNonEmptyString(merged.videos.unlockedTitle, d.videos.unlockedTitle),
     },
     footer: {
       text: normalizeNonEmptyString(merged.footer.text, d.footer.text),
+      finaleTitle: normalizeNonEmptyString(merged.footer.finaleTitle, d.footer.finaleTitle),
+      finaleSubtitle: normalizeOptionalString(
+        merged.footer.finaleSubtitle,
+        d.footer.finaleSubtitle,
+      ),
+    },
+    pet: {
+      enabled:
+        typeof merged.pet.enabled === "boolean" ? merged.pet.enabled : d.pet.enabled,
+      name: normalizeNonEmptyString(merged.pet.name, d.pet.name),
+      wakeupLabel: normalizeNonEmptyString(merged.pet.wakeupLabel, d.pet.wakeupLabel),
+      minimizeTitle: normalizeNonEmptyString(merged.pet.minimizeTitle, d.pet.minimizeTitle),
+      resetPosTitle: normalizeNonEmptyString(merged.pet.resetPosTitle, d.pet.resetPosTitle),
+      talkTitle: normalizeNonEmptyString(merged.pet.talkTitle, d.pet.talkTitle),
+      expressionTitle: normalizeNonEmptyString(
+        merged.pet.expressionTitle,
+        d.pet.expressionTitle,
+      ),
+      resetExpressionLabel: normalizeNonEmptyString(
+        merged.pet.resetExpressionLabel,
+        d.pet.resetExpressionLabel,
+      ),
+      loadingText: normalizeNonEmptyString(merged.pet.loadingText, d.pet.loadingText),
+      expressionNames: {
+        key1: normalizeNonEmptyString(
+          merged.pet.expressionNames.key1,
+          d.pet.expressionNames.key1,
+        ),
+        key2: normalizeNonEmptyString(
+          merged.pet.expressionNames.key2,
+          d.pet.expressionNames.key2,
+        ),
+        key3: normalizeNonEmptyString(
+          merged.pet.expressionNames.key3,
+          d.pet.expressionNames.key3,
+        ),
+        key4: normalizeNonEmptyString(
+          merged.pet.expressionNames.key4,
+          d.pet.expressionNames.key4,
+        ),
+        key5: normalizeNonEmptyString(
+          merged.pet.expressionNames.key5,
+          d.pet.expressionNames.key5,
+        ),
+      },
+      greetings: normalizeNonEmptyStringArray(merged.pet.greetings, d.pet.greetings),
+      headPatLines: normalizeNonEmptyStringArray(
+        merged.pet.headPatLines,
+        d.pet.headPatLines,
+      ),
+      pokeLines: normalizeNonEmptyStringArray(merged.pet.pokeLines, d.pet.pokeLines),
+      dragLines: normalizeNonEmptyStringArray(merged.pet.dragLines, d.pet.dragLines),
+      micLines: normalizeNonEmptyStringArray(merged.pet.micLines, d.pet.micLines),
+      overdriveLine: normalizeNonEmptyString(merged.pet.overdriveLine, d.pet.overdriveLine),
+      idleLines: normalizeRulesArray(merged.pet.idleLines, d.pet.idleLines),
     },
     notifications: {
       modelClicked: normalizeNonEmptyString(

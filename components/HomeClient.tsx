@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence } from "framer-motion";
 
 import ErrorBoundary from "./ErrorBoundary";
@@ -14,6 +15,7 @@ import type { VideoItem } from "./Dashboard";
 import type { SiteConfig } from "@/app/admin/types";
 import { DEFAULT_SITE_CONFIG } from "@/lib/site-config";
 
+import { MorphoEntrance, type IntroPhase } from "./morpho/MorphoEntrance";
 import { MorphoAtmosphere, StageChrome } from "./morpho/MorphoPrimitives";
 import { MorphoHero } from "./morpho/MorphoHero";
 import { MorphoSpecimen } from "./morpho/MorphoSpecimen";
@@ -21,6 +23,11 @@ import { MorphoLiveDeck } from "./morpho/MorphoLiveDeck";
 import { MorphoSongDeck } from "./morpho/MorphoSongDeck";
 import { MorphoBroadcastFinale, MorphoVisualArchive } from "./morpho/MorphoArchive";
 import styles from "./morpho/morpho.module.css";
+
+const MorphoPet = dynamic(
+  () => import("./morpho/MorphoPet").then((m) => ({ default: m.MorphoPet })),
+  { ssr: false, loading: () => null },
+);
 
 interface NotificationItem {
   id: number;
@@ -53,6 +60,85 @@ export default function HomeClient({
   const [isGameOpen, setIsGameOpen] = useState(false);
   const [isMailOpen, setIsMailOpen] = useState(false);
   const [isGachaOpen, setIsGachaOpen] = useState(false);
+
+  const [introPhase, setIntroPhase] = useState<IntroPhase>("curtain");
+  const [introRunId, setIntroRunId] = useState(0);
+  const introTimersRef = useRef<number[]>([]);
+
+  const clearIntroTimers = useCallback(() => {
+    for (const id of introTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    introTimersRef.current = [];
+  }, []);
+
+  const scheduleIntroSequence = useCallback(() => {
+    clearIntroTimers();
+    const revealTimer = window.setTimeout(() => {
+      setIntroPhase("revealing");
+    }, 1120);
+    const doneTimer = window.setTimeout(() => {
+      setIntroPhase("done");
+    }, 1980);
+    introTimersRef.current = [revealTimer, doneTimer];
+  }, [clearIntroTimers]);
+
+  const skipIntro = useCallback(() => {
+    clearIntroTimers();
+    setIntroPhase((prev) => {
+      if (prev === "done") return "done";
+      const doneTimer = window.setTimeout(() => {
+        setIntroPhase("done");
+      }, 820);
+      introTimersRef.current = [doneTimer];
+      return "revealing";
+    });
+  }, [clearIntroTimers]);
+
+  const replayIntro = useCallback(() => {
+    if (typeof window !== "undefined") {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+    setIntroRunId((n) => n + 1);
+    setIntroPhase("curtain");
+    scheduleIntroSequence();
+  }, [scheduleIntroSequence]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      clearIntroTimers();
+      const instantTimer = window.setTimeout(() => {
+        setIntroPhase("done");
+      }, 0);
+      introTimersRef.current = [instantTimer];
+      return () => clearIntroTimers();
+    }
+    scheduleIntroSequence();
+    return () => clearIntroTimers();
+  }, [clearIntroTimers, scheduleIntroSequence]);
+
+  useEffect(() => {
+    if (introPhase !== "curtain") return;
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        skipIntro();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.documentElement.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [introPhase, skipIntro]);
 
   const clickCountRef = useRef(0);
   const configVersionRef = useRef<number>(initialConfigVersion);
@@ -238,10 +324,20 @@ export default function HomeClient({
   }, [isUnlocked]);
 
   const assetVersionQuery = configVersion ? `?v=${configVersion}` : "";
+  const stageReady = introPhase !== "curtain";
 
   return (
     <ErrorBoundary config={siteConfig}>
       <ToastContainer notifications={notifications} />
+
+      <MorphoEntrance
+        key={`morpho-intro-${introRunId}`}
+        phase={introPhase}
+        runId={introRunId}
+        config={siteConfig}
+        overdrive={isUnlocked}
+        onSkip={skipIntro}
+      />
 
       <div className={styles.stage} data-overdrive={isUnlocked ? "true" : "false"}>
         <MorphoAtmosphere overdrive={isUnlocked} />
@@ -249,15 +345,22 @@ export default function HomeClient({
 
         <StageChrome
           liveStatus={liveStatus}
-          roomId={siteConfig?.live?.roomId || "1900561793"}
+          config={siteConfig}
           overdrive={isUnlocked}
           hasTopBanner={hasTopBanner}
           mailEnabled={mailEnabled}
-          mailLabel={siteConfig?.mail?.entryLabel || "发信箱"}
-          gameLabel={siteConfig?.live?.gamePortalText || "小游戏传送门"}
+          stageReady={stageReady}
+          onReplayIntro={replayIntro}
           onOpenMail={() => setIsMailOpen(true)}
           onOpenGacha={() => setIsGachaOpen(true)}
           onOpenGame={() => setIsGameOpen(true)}
+        />
+
+        <MorphoPet
+          config={siteConfig}
+          overdrive={isUnlocked}
+          stageReady={stageReady}
+          assetVersion={configVersion}
         />
 
         <main className="relative z-10 w-full block">
@@ -267,6 +370,8 @@ export default function HomeClient({
             config={siteConfig}
             overdrive={isUnlocked}
             assetVersion={configVersion}
+            stageReady={stageReady}
+            introRunId={introRunId}
           />
 
           <MorphoSpecimen

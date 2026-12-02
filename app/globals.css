@@ -394,7 +394,7 @@ body {
 
 @media (max-width: 639px) and (orientation: portrait) {
   .pwa-update-banner {
-    top: calc(env(safe-area-inset-top) + 4rem) !important;
+    top: calc(env(safe-area-inset-top) + 5rem) !important;
     right: 0.75rem !important;
     bottom: auto !important;
     left: auto !important;

@@ -270,11 +270,12 @@ export default async function RootLayout({
           {"document.querySelectorAll('link[data-async-font]').forEach(function(l){l.media='all';});"}
         </Script>
         <noscript>
-          {/* JS 关闭时（含部分爬虫）回退到普通同步加载，保证字体可用。 */}
+          {/* JS 关闭时（含部分爬虫）回退到普通同步加载，保证字体可用并直接展示主舞台。 */}
           <link
             rel="stylesheet"
             href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@400;700;900&family=Syncopate:wght@400;700&family=Noto+Sans+SC:wght@100;400;500;700;900&family=Ma+Shan+Zheng&display=swap"
           />
+          <style>{`[data-morpho-intro]{display:none!important;}`}</style>
         </noscript>
 
         {verificationMetas.map(({ name, content }) => (

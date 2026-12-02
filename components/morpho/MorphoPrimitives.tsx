@@ -2,7 +2,9 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Gamepad2, Gift, Mail, Terminal } from "lucide-react";
+import { Gamepad2, Gift, Mail, RotateCcw, Terminal } from "lucide-react";
+import type { SiteConfig } from "@/app/admin/types";
+import { DEFAULT_SITE_CONFIG } from "@/lib/site-config";
 import styles from "./morpho.module.css";
 
 export function PartsLine({ bright = false }: { bright?: boolean }) {
@@ -29,35 +31,100 @@ export function Cross({ className = "" }: { className?: string }) {
   );
 }
 
+function tokenizeForFlicker(text: string): string[] {
+  // Keep ASCII/Latin words (e.g. PROJECT, _DATA, SONG_DATABASE) intact so flex/inline
+  // layout never breaks mid-word, and bind Chinese opening/closing punctuation to
+  // adjacent characters so quotes/periods never wrap as orphans.
+  const regex = /[A-Za-z0-9_/.:-]+|\s+|[“‘（【《〈「『]+[^\s]|[”’）】》〉」』。，、！？；：]+|./g;
+  const raw = text.match(regex) ?? Array.from(text);
+  const tokens: string[] = [];
+
+  for (const part of raw) {
+    if (/^[”’）】》〉」』。，、！？；：]+$/.test(part) && tokens.length > 0 && !/^\s+$/.test(tokens[tokens.length - 1])) {
+      tokens[tokens.length - 1] += part;
+    } else {
+      tokens.push(part);
+    }
+  }
+  return tokens;
+}
+
+function buildFlickerTokenGroups(text: string) {
+  const tokens = tokenizeForFlicker(text);
+  const groups: Array<{
+    token: string;
+    isSpace: boolean;
+    chars: string[];
+    startIndex: number;
+  }> = [];
+  let offset = 0;
+
+  for (const token of tokens) {
+    const chars = Array.from(token);
+    groups.push({
+      token,
+      isSpace: /^\s+$/.test(token),
+      chars,
+      startIndex: offset,
+    });
+    offset += chars.length;
+  }
+
+  return groups;
+}
+
 export function FlickerText({
   children,
   className = "",
   delay = 0,
+  ready,
 }: {
   children: string;
   className?: string;
   delay?: number;
+  ready?: boolean;
 }) {
-  const chars = useMemo(() => Array.from(children), [children]);
+  const tokenGroups = useMemo(() => buildFlickerTokenGroups(children), [children]);
+  const controlled = typeof ready === "boolean";
 
   return (
     <span className={`${styles.flickerText} ${className}`} aria-label={children}>
-      {chars.map((char, index) => (
-        <motion.span
-          key={`${char}-${index}`}
-          aria-hidden="true"
-          initial={{ opacity: 0, x: 26 }}
-          whileInView={{ opacity: [0, 1, 0, 1, 0, 1], x: 0 }}
-          viewport={{ once: true, margin: "-8% 0px" }}
-          transition={{
-            duration: 0.24,
-            ease: "linear",
-            delay: delay + Math.min(index * 0.02, 0.36),
-          }}
-        >
-          {char === " " ? "\u00a0" : char}
-        </motion.span>
-      ))}
+      {tokenGroups.map((group, groupIdx) =>
+        group.isSpace ? (
+          <span key={`sp-${groupIdx}`} aria-hidden="true">
+            {" "}
+          </span>
+        ) : (
+          <span key={`tok-${groupIdx}-${group.token}`} className={styles.flickerWord}>
+            {group.chars.map((char, charIdx) => {
+              const globalIdx = group.startIndex + charIdx;
+              return (
+                <motion.span
+                  key={`${char}-${globalIdx}`}
+                  aria-hidden="true"
+                  initial={{ opacity: 0, x: 26 }}
+                  animate={
+                    controlled
+                      ? ready
+                        ? { opacity: [0, 1, 0, 1, 0, 1], x: 0 }
+                        : { opacity: 0, x: 26 }
+                      : undefined
+                  }
+                  whileInView={controlled ? undefined : { opacity: [0, 1, 0, 1, 0, 1], x: 0 }}
+                  viewport={controlled ? undefined : { once: true, margin: "-8% 0px" }}
+                  transition={{
+                    duration: 0.24,
+                    ease: "linear",
+                    delay: controlled && !ready ? 0 : delay + Math.min(globalIdx * 0.02, 0.36),
+                  }}
+                >
+                  {char === " " ? "\u00a0" : char}
+                </motion.span>
+              );
+            })}
+          </span>
+        ),
+      )}
     </span>
   );
 }
@@ -188,41 +255,64 @@ export function MorphoAtmosphere({ overdrive }: { overdrive: boolean }) {
   return <canvas ref={canvasRef} className={styles.ambientCanvas} aria-hidden="true" />;
 }
 
-const MENU_LINKS = [
-  { idx: "01", label: "STAGE", cn: "入梦主舞台", href: "#home" },
-  { idx: "02", label: "SPECIMEN", cn: "角色机能档案", href: "#model-section" },
-  { idx: "03", label: "LIVE_SIGNAL", cn: "直播信号与频道", href: "#live-section" },
-  { idx: "04", label: "SONG_DECK", cn: "点歌控制台", href: "#song-system" },
-  { idx: "05", label: "ARCHIVE", cn: "B站投稿影院", href: "#visual-archive" },
-  { idx: "06", label: "BROADCAST", cn: "站内影像监视器", href: "#video-feed" },
-];
-
 export function StageChrome({
   liveStatus,
-  roomId,
+  config,
   overdrive,
   hasTopBanner,
   mailEnabled,
-  mailLabel,
-  gameLabel,
+  stageReady = true,
+  onReplayIntro,
   onOpenMail,
   onOpenGacha,
   onOpenGame,
 }: {
   liveStatus: boolean;
-  roomId: string;
+  config?: SiteConfig;
   overdrive: boolean;
   hasTopBanner: boolean;
   mailEnabled: boolean;
-  mailLabel: string;
-  gameLabel: string;
+  stageReady?: boolean;
+  onReplayIntro?: () => void;
   onOpenMail: () => void;
   onOpenGacha: () => void;
   onOpenGame: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dockOpen, setDockOpen] = useState(false);
+  const [passedHero, setPassedHero] = useState(false);
   const slats = [0, 1, 2, 3, 4];
+
+  const dNav = DEFAULT_SITE_CONFIG.navigation;
+  const dLive = DEFAULT_SITE_CONFIG.live;
+  const dMail = DEFAULT_SITE_CONFIG.mail;
+  const navCfg = config?.navigation || {};
+  const liveCfg = config?.live || {};
+  const mailCfg = config?.mail || {};
+
+  const roomId = liveCfg.roomId || dLive.roomId;
+  const mailLabel = mailCfg.entryLabel || dMail.entryLabel;
+  const mailHint = mailEnabled
+    ? mailCfg.entryHint || dMail.entryHint
+    : mailCfg.entryHintDisabled || dMail.entryHintDisabled;
+  const gameLabel = liveCfg.gamePortalText || dLive.gamePortalText;
+  const menuLinks = navCfg.menuLinks?.length ? navCfg.menuLinks : dNav.menuLinks;
+  const bilibiliSpaceUrl = navCfg.bilibiliSpaceUrl || dNav.bilibiliSpaceUrl;
+
+  useEffect(() => {
+    const onScroll = () => {
+      const threshold = Math.max(240, window.innerHeight * 0.45);
+      setPassedHero(window.scrollY > threshold);
+    };
+    const rafId = window.requestAnimationFrame(onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -243,14 +333,20 @@ export function StageChrome({
     <>
       {/* Top-Left Minimal Stage Coordinate Beacon */}
       <div
-        className={`${styles.cornerBeacon} ${hasTopBanner ? styles.cornerBeaconShifted : ""}`}
+        className={`${styles.cornerBeacon} ${hasTopBanner ? styles.cornerBeaconShifted : ""} ${
+          !stageReady ? styles.chromeHoldTop : ""
+        }`}
       >
         <a href="#home" className={styles.beaconBrand} aria-label="返回顶部">
           <MorphoEmblem className={styles.beaconGlyph} />
           <span className={styles.beaconText}>
-            <span className={styles.beaconTitle}>ULIULI</span>
+            <span className={styles.beaconTitle}>
+              {navCfg.brandTitle || dNav.brandTitle}
+            </span>
             <span className={styles.beaconSub}>
-              {overdrive ? "OVERDRIVE // 02" : "BLUE MORPHO // 02"}
+              {overdrive
+                ? navCfg.brandSubOverdrive || dNav.brandSubOverdrive
+                : navCfg.brandSub || dNav.brandSub}
             </span>
           </span>
         </a>
@@ -264,14 +360,18 @@ export function StageChrome({
           <span
             className={`${styles.beaconDot} ${liveStatus ? styles.beaconDotLive : ""}`}
           />
-          <span>{liveStatus ? "ON AIR" : "STANDBY"}</span>
+          <span>
+            {liveStatus
+              ? navCfg.liveOnlineBadge || dNav.liveOnlineBadge
+              : navCfg.liveStandbyBadge || dNav.liveStandbyBadge}
+          </span>
         </a>
       </div>
 
       {/* Top-Right Fixed Square MENU Shutter */}
       <header
         className={`${styles.menuTriggerWrap} ${hasTopBanner ? styles.menuTriggerShifted : ""} ${
-          menuOpen ? styles.menuTriggerHidden : ""
+          menuOpen || !stageReady ? styles.menuTriggerHidden : ""
         }`}
       >
         <button
@@ -281,7 +381,7 @@ export function StageChrome({
           aria-label="打开全站导航幕布"
           aria-expanded={menuOpen}
         >
-          MENU
+          {navCfg.menuOpenLabel || dNav.menuOpenLabel}
         </button>
       </header>
 
@@ -348,19 +448,21 @@ export function StageChrome({
                 onClick={() => setMenuOpen(false)}
                 aria-label="关闭导航"
               >
-                <span className={styles.menuCloseInner}>CLOSE</span>
+                <span className={styles.menuCloseInner}>
+                  {navCfg.menuCloseLabel || dNav.menuCloseLabel}
+                </span>
               </button>
 
               <div>
                 <div className={styles.menuTopHeader}>
                   <Cross />
-                  <span>PROJECT BLUE MORPHO // NAVIGATION</span>
+                  <span>{navCfg.drawerHeader || dNav.drawerHeader}</span>
                 </div>
 
                 <nav aria-label="主站导航">
                   <ul className={styles.menuNavList}>
-                    {MENU_LINKS.map((item) => (
-                      <li key={item.href} className={styles.menuNavItem}>
+                    {menuLinks.map((item, idx) => (
+                      <li key={`${item.href}-${idx}`} className={styles.menuNavItem}>
                         <a
                           href={item.href}
                           className={styles.menuNavLink}
@@ -385,7 +487,7 @@ export function StageChrome({
                       onOpenMail();
                     }}
                   >
-                    <small>SYS // 01</small>
+                    <small>{navCfg.drawerSysMailTag || dNav.drawerSysMailTag}</small>
                     <strong>{mailLabel}</strong>
                   </button>
                   <button
@@ -396,8 +498,8 @@ export function StageChrome({
                       onOpenGacha();
                     }}
                   >
-                    <small>SYS // 02</small>
-                    <strong>表情包扭蛋机</strong>
+                    <small>{navCfg.drawerSysGachaTag || dNav.drawerSysGachaTag}</small>
+                    <strong>{navCfg.gachaMenuLabel || dNav.gachaMenuLabel}</strong>
                   </button>
                   <button
                     type="button"
@@ -407,14 +509,31 @@ export function StageChrome({
                       onOpenGame();
                     }}
                   >
-                    <small>SYS // 03</small>
+                    <small>{navCfg.drawerSysGameTag || dNav.drawerSysGameTag}</small>
                     <strong>{gameLabel}</strong>
                   </button>
                 </div>
               </div>
 
               <div className={styles.menuMetaRow}>
-                <span>ROOM // {roomId}</span>
+                <div className={styles.menuMetaLeft}>
+                  <span>
+                    {navCfg.roomPrefix || dNav.roomPrefix} {roomId}
+                  </span>
+                  {onReplayIntro ? (
+                    <button
+                      type="button"
+                      className={styles.menuReplayBtn}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onReplayIntro();
+                      }}
+                    >
+                      <RotateCcw size={12} />
+                      <span>{navCfg.replayIntroLabel || dNav.replayIntroLabel}</span>
+                    </button>
+                  ) : null}
+                </div>
                 <div className={styles.menuRouteLinks}>
                   <a
                     href={`https://live.bilibili.com/${roomId}`}
@@ -422,15 +541,15 @@ export function StageChrome({
                     rel="noreferrer"
                     onClick={() => setMenuOpen(false)}
                   >
-                    BILIBILI LIVE ↗
+                    {navCfg.bilibiliLiveLabel || dNav.bilibiliLiveLabel}
                   </a>
                   <a
-                    href="https://space.bilibili.com/3546779356235807"
+                    href={bilibiliSpaceUrl}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => setMenuOpen(false)}
                   >
-                    BILIBILI SPACE ↗
+                    {navCfg.bilibiliSpaceLabel || dNav.bilibiliSpaceLabel}
                   </a>
                 </div>
               </div>
@@ -439,8 +558,12 @@ export function StageChrome({
         ) : null}
       </AnimatePresence>
 
-      {/* Bottom-Left Tactical Console Dock */}
-      <div className={styles.consoleDock}>
+      {/* Bottom-Right Tactical Console Dock */}
+      <div
+        className={`${styles.consoleDock} ${!stageReady ? styles.chromeHoldBottom : ""} ${
+          !passedHero && !dockOpen ? styles.dockHiddenOnHero : ""
+        }`}
+      >
         <AnimatePresence>
           {dockOpen ? (
             <motion.div
@@ -461,9 +584,7 @@ export function StageChrome({
               >
                 <span className={styles.dockItemMeta}>
                   <span className={styles.dockItemTitle}>{mailLabel}</span>
-                  <span className={styles.dockItemHint}>
-                    {mailEnabled ? "匿名投信给 Uli" : "暂未开放"}
-                  </span>
+                  <span className={styles.dockItemHint}>{mailHint}</span>
                 </span>
                 <Mail size={16} />
               </button>
@@ -477,8 +598,12 @@ export function StageChrome({
                 }}
               >
                 <span className={styles.dockItemMeta}>
-                  <span className={styles.dockItemTitle}>扭蛋机</span>
-                  <span className={styles.dockItemHint}>抽取收藏表情包</span>
+                  <span className={styles.dockItemTitle}>
+                    {navCfg.dockGachaTitle || dNav.dockGachaTitle}
+                  </span>
+                  <span className={styles.dockItemHint}>
+                    {navCfg.dockGachaHint || dNav.dockGachaHint}
+                  </span>
                 </span>
                 <Gift size={16} />
               </button>
@@ -493,7 +618,9 @@ export function StageChrome({
               >
                 <span className={styles.dockItemMeta}>
                   <span className={styles.dockItemTitle}>{gameLabel}</span>
-                  <span className={styles.dockItemHint}>名字大乱斗 · DGP</span>
+                  <span className={styles.dockItemHint}>
+                    {navCfg.dockGameHint || dNav.dockGameHint}
+                  </span>
                 </span>
                 <Gamepad2 size={16} />
               </button>
@@ -509,7 +636,11 @@ export function StageChrome({
           aria-label="展开互动终端（发信箱、扭蛋机、小游戏）"
         >
           <Terminal size={17} />
-          <span>{dockOpen ? "CLOSE" : "SYS"}</span>
+          <span>
+            {dockOpen
+              ? navCfg.dockCloseLabel || dNav.dockCloseLabel
+              : navCfg.dockOpenLabel || dNav.dockOpenLabel}
+          </span>
         </button>
       </div>
     </>

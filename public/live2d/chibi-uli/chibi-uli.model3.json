@@ -1,0 +1,51 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "chibi-uli.moc3",
+    "Textures": [
+      "textures/texture_00.webp",
+      "textures/texture_01.webp",
+      "textures/texture_02.webp"
+    ],
+    "Physics": "chibi-uli.physics3.json",
+    "Expressions": [
+      {
+        "Name": "key1",
+        "File": "expressions/expression1.exp3.json"
+      },
+      {
+        "Name": "key2",
+        "File": "expressions/expression2.exp3.json"
+      },
+      {
+        "Name": "key3",
+        "File": "expressions/expression3.exp3.json"
+      },
+      {
+        "Name": "key4",
+        "File": "expressions/expression4.exp3.json"
+      },
+      {
+        "Name": "key5",
+        "File": "expressions/expression5.exp3.json"
+      }
+    ]
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    }
+  ]
+}

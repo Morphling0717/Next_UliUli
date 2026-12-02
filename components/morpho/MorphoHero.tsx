@@ -1,11 +1,10 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
-
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Radio } from "lucide-react";
 import type { SiteConfig } from "@/app/admin/types";
+import { DEFAULT_SITE_CONFIG } from "@/lib/site-config";
 import { Cross, FlickerText, MorphoEmblem, PartsLine } from "./MorphoPrimitives";
 import styles from "./morpho.module.css";
 
@@ -15,12 +14,16 @@ export function MorphoHero({
   config,
   overdrive,
   assetVersion,
+  stageReady = true,
+  introRunId = 0,
 }: {
   stats: string | number;
   liveStatus: boolean;
   config?: SiteConfig;
   overdrive: boolean;
   assetVersion?: number;
+  stageReady?: boolean;
+  introRunId?: number;
 }) {
   const heroRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
@@ -32,9 +35,11 @@ export function MorphoHero({
   const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.12]);
   const lockupOpacity = useTransform(scrollYProgress, [0, 0.78], [1, 0.08]);
 
+  const dHero = DEFAULT_SITE_CONFIG.hero;
+  const dLive = DEFAULT_SITE_CONFIG.live;
   const heroCfg = config?.hero || {};
   const liveCfg = config?.live || {};
-  const roomId = liveCfg.roomId || "1900561793";
+  const roomId = liveCfg.roomId || dLive.roomId;
   const versionQuery = assetVersion ? `?v=${assetVersion}` : "";
 
   const scrollToSongs = () => {
@@ -42,15 +47,19 @@ export function MorphoHero({
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
+  const eveningSchedule = liveCfg.schedule?.evening || dLive.schedule.evening;
+  const marqueeMiddle = overdrive
+    ? heroCfg.marqueeOverdriveText || dHero.marqueeOverdriveText
+    : liveStatus
+      ? (heroCfg.marqueeLiveTemplate || dHero.marqueeLiveTemplate).replace(/\{roomId\}/g, roomId)
+      : (heroCfg.marqueeStandbyTemplate || dHero.marqueeStandbyTemplate)
+          .replace(/\{roomId\}/g, roomId)
+          .replace(/\{schedule\}/g, eveningSchedule);
+
   const marqueeItems = [
-    heroCfg.code || "PROJECT CODE: SIGUAULI",
-    overdrive
-      ? "PROTOCOL OVERDRIVE ACTIVE // HIDDEN STAGE UNLOCKED"
-      : liveStatus
-        ? `ON AIR NOW // BILIBILI ROOM ${roomId}`
-        : `BILIBILI LIVE ROOM ${roomId} // ${liveCfg.schedule?.evening || "晚场: 17:00 - 20:00"}`,
-    heroCfg.subtitle || "蝴蝶梦中歌唱，彼方沉眠",
-    "TAP SPECIMEN 10X OR ENTER KONAMI CODE TO FLIP REALITY",
+    heroCfg.code || dHero.code,
+    marqueeMiddle,
+    heroCfg.subtitle || dHero.subtitle,
   ];
 
   return (
@@ -59,68 +68,140 @@ export function MorphoHero({
 
       {/* Full-Bleed Idol Stage Key Visual */}
       <motion.div className={styles.heroBg} style={{ y: bgY, scale: bgScale }}>
-        <img
+        <motion.img
+          key={`hero-bg-${introRunId}`}
           src={`/Background.webp${versionQuery}`}
           alt="丝瓜Uli PROJECT BLUE MORPHO 主视觉"
           className={styles.heroBgImg}
           fetchPriority="high"
+          initial={{ scale: 1.11, filter: "contrast(1.06) saturate(1.08) brightness(0.66)" }}
+          animate={
+            stageReady
+              ? { scale: 1, filter: "contrast(1.06) saturate(1.08) brightness(1)" }
+              : { scale: 1.11, filter: "contrast(1.06) saturate(1.08) brightness(0.66)" }
+          }
+          transition={{ duration: 0.96, ease: [0.22, 1, 0.36, 1] }}
         />
         <div className={styles.heroBgScrim} />
         <div className={styles.heroDust} />
+        <motion.div
+          key={`hero-sweep-${introRunId}`}
+          className={styles.heroStageSweep}
+          aria-hidden="true"
+          initial={{ x: "-120%", opacity: 0 }}
+          animate={
+            stageReady
+              ? { x: "135%", opacity: [0, 0.72, 0] }
+              : { x: "-120%", opacity: 0 }
+          }
+          transition={{ duration: 1.05, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+        />
       </motion.div>
 
       {/* Architectural Ghost Typography */}
-      <div className={styles.heroGhostWord} aria-hidden="true">
-        {overdrive ? "OVERDRIVE" : "MORPHO 02"}
-      </div>
+      <motion.div
+        className={styles.heroGhostWord}
+        aria-hidden="true"
+        initial={{ opacity: 0, letterSpacing: "0.22em" }}
+        animate={
+          stageReady
+            ? { opacity: 1, letterSpacing: "0.08em" }
+            : { opacity: 0, letterSpacing: "0.22em" }
+        }
+        transition={{ duration: 0.9, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {overdrive
+          ? heroCfg.ghostWordOverdrive || dHero.ghostWordOverdrive
+          : heroCfg.ghostWord || dHero.ghostWord}
+      </motion.div>
 
       {/* Left & Right Editorial Axis Telemetry */}
-      <div className={styles.heroSideLeft}>
-        <span>{heroCfg.code || "PROJECT CODE: SIGUAULI"}</span>
+      <motion.div
+        className={styles.heroSideLeft}
+        initial={{ opacity: 0, x: -16 }}
+        animate={stageReady ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
+        transition={{ duration: 0.55, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <span>{heroCfg.code || dHero.code}</span>
         <span style={{ opacity: 0.65 }}>
-          {overdrive ? "REALITY_LAYER // INVERTED" : "SIGNAL // NOCTURNAL STAGE"}
+          {overdrive
+            ? heroCfg.sideSignalOverdriveText || dHero.sideSignalOverdriveText
+            : heroCfg.sideSignalText || dHero.sideSignalText}
         </span>
-      </div>
+      </motion.div>
 
-      <div className={styles.heroSideRight} aria-hidden="true">
-        VIRTUAL IDOL // MORPHO STAGE UNIT 02
-      </div>
+      <motion.div
+        className={styles.heroSideRight}
+        aria-hidden="true"
+        initial={{ opacity: 0, y: -18 }}
+        animate={stageReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -18 }}
+        transition={{ duration: 0.55, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {heroCfg.sideRightText || dHero.sideRightText}
+      </motion.div>
 
       {/* Main Lower-Stage Idol Lockup (keeps Uli's face & butterfly mic unobstructed) */}
       <motion.div className={styles.heroStageCenter} style={{ opacity: lockupOpacity }}>
         <div className={styles.heroLockup}>
-          <div className={styles.heroCrestRow}>
+          <motion.div
+            className={styles.heroCrestRow}
+            initial={{ opacity: 0, x: -18 }}
+            animate={stageReady ? { opacity: 1, x: 0 } : { opacity: 0, x: -18 }}
+            transition={{ duration: 0.48, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
             <MorphoEmblem className={styles.heroCrestIcon} />
             <Cross />
-            <span>{overdrive ? "HIDDEN PROTOCOL // 02" : "VIRTUAL SINGER // STAGE 02"}</span>
-          </div>
+            <span>
+              {overdrive
+                ? heroCfg.crestTagOverdrive || dHero.crestTagOverdrive
+                : heroCfg.crestTag || dHero.crestTag}
+            </span>
+          </motion.div>
 
           <h2 className={styles.heroHeadline}>
-            <FlickerText delay={0.18}>
-              {heroCfg.title || "“大家好。初次入梦，幸会”"}
+            <FlickerText key={`hero-headline-${introRunId}`} delay={0.2} ready={stageReady}>
+              {heroCfg.title || dHero.title}
             </FlickerText>
           </h2>
 
-          <h1 className={styles.heroCalligraphy}>
-            {heroCfg.subtitle || "蝴蝶梦中歌唱，彼方沉眠"}
-          </h1>
+          <motion.h1
+            className={styles.heroCalligraphy}
+            initial={{ opacity: 0, y: 16 }}
+            animate={stageReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.56, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {heroCfg.subtitle || dHero.subtitle}
+          </motion.h1>
         </div>
 
-        <aside className={styles.heroRightTelemetry}>
+        <motion.aside
+          className={styles.heroRightTelemetry}
+          initial={{ opacity: 0, y: 26 }}
+          animate={stageReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
+          transition={{ duration: 0.56, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className={styles.heroTelemetryTop}>
-            <span>{overdrive ? "SYS // OVERDRIVE" : "SYS // ONLINE"}</span>
-            <span>{liveStatus ? "● LIVE NOW" : "○ STANDBY"}</span>
+            <span>
+              {overdrive
+                ? heroCfg.telemetrySystemOverdrive || dHero.telemetrySystemOverdrive
+                : heroCfg.telemetrySystemOnline || dHero.telemetrySystemOnline}
+            </span>
+            <span>
+              {liveStatus
+                ? heroCfg.telemetryLiveLabel || dHero.telemetryLiveLabel
+                : heroCfg.telemetryStandbyLabel || dHero.telemetryStandbyLabel}
+            </span>
           </div>
 
           <p className={styles.heroProjectName}>
-            {heroCfg.projectName || "“项目名称: 丝瓜ULI”"}
+            {heroCfg.projectName || dHero.projectName}
           </p>
 
           <p className={styles.heroStatusLine}>
-            <span>{heroCfg.statusText || "项目状态: 存活"}</span>
+            <span>{heroCfg.statusText || dHero.statusText}</span>
             <span aria-hidden="true">{"//"}</span>
             <span>
-              {heroCfg.followersText || "现有追随者:"}{" "}
+              {heroCfg.followersText || dHero.followersText}{" "}
               <strong className={styles.heroStatusValue}>{stats}</strong>
             </span>
           </p>
@@ -132,7 +213,7 @@ export function MorphoHero({
               className={styles.btnShutterPrimary}
             >
               <span>
-                {heroCfg.startBtn || "START_STAGE"}
+                {heroCfg.startBtn || dHero.startBtn}
                 <ArrowDownRight size={15} />
               </span>
             </button>
@@ -145,16 +226,24 @@ export function MorphoHero({
             >
               <span>
                 <Radio size={14} />
-                {liveStatus ? liveCfg.liveNowText || "LIVE NOW" : "LIVE ROOM"}
+                {liveStatus
+                  ? liveCfg.liveNowText || dLive.liveNowText
+                  : heroCfg.liveRoomBtnText || dHero.liveRoomBtnText}
                 <ArrowUpRight size={14} />
               </span>
             </a>
           </div>
-        </aside>
+        </motion.aside>
       </motion.div>
 
       {/* Flush Corner Marquee Bar */}
-      <a href="#live-section" className={styles.heroMarquee}>
+      <motion.a
+        href="#live-section"
+        className={styles.heroMarquee}
+        initial={{ opacity: 0, x: -48 }}
+        animate={stageReady ? { opacity: 1, x: 0 } : { opacity: 0, x: -48 }}
+        transition={{ duration: 0.56, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className={styles.heroMarqueeTrack}>
           {[0, 1].map((dup) => (
             <div key={dup} className={styles.heroMarqueeGroup}>
@@ -167,14 +256,20 @@ export function MorphoHero({
             </div>
           ))}
         </div>
-      </a>
+      </motion.a>
 
       {/* Scroll Rail */}
-      <a href="#model-section" className={styles.heroScrollRail}>
-        <span>{heroCfg.scrollText || "SCROLL"}</span>
+      <motion.a
+        href="#model-section"
+        className={styles.heroScrollRail}
+        initial={{ opacity: 0, y: 12 }}
+        animate={stageReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+        transition={{ duration: 0.48, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <span>{heroCfg.scrollText || dHero.scrollText}</span>
         <span className={styles.heroScrollBar} />
-        <span>01 / 06</span>
-      </a>
+        <span>{heroCfg.scrollIndexText || dHero.scrollIndexText}</span>
+      </motion.a>
     </section>
   );
 }

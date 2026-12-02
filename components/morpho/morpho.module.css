@@ -178,12 +178,16 @@
 }
 
 .flickerText {
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: inline;
   line-height: 0.96;
 }
 
-.flickerText > span {
+.flickerWord {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.flickerWord > span {
   display: inline-block;
 }
 
@@ -211,7 +215,13 @@
   backdrop-filter: blur(12px);
   border-right: 1px solid var(--hairline-strong);
   border-bottom: 1px solid var(--hairline-strong);
-  transition: transform 0.35s var(--ease-shutter);
+  transition: transform 0.52s var(--ease-shutter), opacity 0.4s ease;
+}
+
+.chromeHoldTop {
+  transform: translateY(-110%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .cornerBeaconShifted {
@@ -502,10 +512,12 @@
   align-items: center;
   gap: 12px;
   padding-top: 38px;
+  padding-right: 112px;
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   letter-spacing: 0.2em;
   color: var(--signal);
+  white-space: nowrap;
 }
 
 .menuNavList {
@@ -602,19 +614,54 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 12px 16px;
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   color: var(--muted);
 }
 
+.menuMetaLeft {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
 .menuRouteLinks {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 16px;
+}
+
+.menuRouteLinks a {
+  white-space: nowrap;
 }
 
 .menuRouteLinks a:hover {
   color: var(--signal);
+}
+
+.menuReplayBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  color: var(--signal);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.menuReplayBtn:hover {
+  background: var(--signal);
+  color: var(--ink);
+  border-color: var(--signal);
 }
 
 /* ==========================================================================
@@ -629,6 +676,12 @@
   flex-direction: column;
   align-items: flex-end;
   pointer-events: none;
+  transition: transform 0.52s var(--ease-shutter), opacity 0.4s ease;
+}
+
+.chromeHoldBottom {
+  transform: translateY(36px);
+  opacity: 0;
 }
 
 .dockToggle {
@@ -765,6 +818,22 @@
   background-size: 27px 31px, 43px 39px;
   mix-blend-mode: screen;
   animation: flickerDust 3.4s steps(1) infinite;
+}
+
+.heroStageSweep {
+  position: absolute;
+  inset: -12% -20%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    rgba(45, 226, 230, 0.22) 48%,
+    rgba(232, 244, 250, 0.32) 50%,
+    rgba(12, 82, 255, 0.2) 53%,
+    transparent 67%
+  );
+  mix-blend-mode: screen;
 }
 
 .heroGhostWord {
@@ -941,11 +1010,12 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 14px 12px;
   font-family: "Orbitron", "Noto Sans SC", sans-serif;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.11em;
+  white-space: nowrap;
   cursor: pointer;
   border: 1px solid var(--signal);
   transition: color 0.3s var(--ease-shutter);
@@ -1084,7 +1154,12 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px 28px;
+}
+
+.sectionHeader > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .sectionMeta {
@@ -1101,12 +1176,13 @@
 .monumentTitle {
   margin: 0;
   font-family: "Syncopate", "Orbitron", sans-serif;
-  font-size: clamp(28px, 6.1vw, 106px);
+  font-size: clamp(24px, 5.2vw, 96px);
   font-weight: 700;
-  line-height: 0.94;
+  line-height: 0.96;
   letter-spacing: -0.02em;
   color: var(--text);
-  word-break: break-word;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
 .monumentAccent {
@@ -1114,6 +1190,7 @@
 }
 
 .sectionSideBadge {
+  flex-shrink: 0;
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
   letter-spacing: 0.16em;
@@ -1123,158 +1200,338 @@
 }
 
 /* ==========================================================================
-   ACT 02: SPECIMEN // PROJECT_DATA
+   ACT 02: SPECIMEN // PROJECT_DATA — HOLOGRAPHIC ANATOMY STAGE
    ========================================================================== */
+@keyframes holoScanVertical {
+  0% {
+    transform: translateY(-18%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(112%);
+    opacity: 0;
+  }
+}
+
+@keyframes pinSonar {
+  0% {
+    transform: translate(-50%, -50%) rotate(45deg) scale(0.75);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(45deg) scale(2.35);
+    opacity: 0;
+  }
+}
+
+@keyframes wingBreathe {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.028);
+  }
+}
+
 .specimenSection {
   background:
-    radial-gradient(circle at 50% 48%, rgba(12, 82, 255, 0.14), transparent 56%),
+    radial-gradient(circle at 38% 52%, rgba(12, 82, 255, 0.16), transparent 52%),
+    radial-gradient(circle at 78% 28%, rgba(45, 226, 230, 0.08), transparent 44%),
     var(--void);
 }
 
-.specimenGrid {
+.specimenDeck {
   position: relative;
   z-index: 5;
-  margin-top: 48px;
+  margin-top: 44px;
   padding: 0 var(--gutter);
   display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-columns: 1.42fr 1fr;
   align-items: stretch;
   gap: 0;
   border-top: 1px solid var(--hairline-strong);
   border-bottom: 1px solid var(--hairline-strong);
 }
 
-.detailCol {
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid var(--hairline);
-}
-
-.detailCard {
+/* Left/Center: 3-Layer Holographic Anatomy Chamber */
+.holoChamber {
   position: relative;
-  flex: 1;
-  min-height: 196px;
-  border: 0;
-  border-bottom: 1px solid var(--hairline);
-  padding: 0;
-  background: var(--void-2);
-  overflow: hidden;
-  cursor: pointer;
-  text-align: left;
-  display: block;
-}
-
-.detailCard:last-child {
-  border-bottom: 0;
-}
-
-.detailCardImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.72;
-  transition: transform 0.65s var(--ease-glide), opacity 0.35s ease;
-}
-
-.detailCard:hover .detailCardImg {
-  transform: scale(1.08);
-  opacity: 1;
-}
-
-.detailCardShade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(4, 6, 12, 0.75) 0%, rgba(4, 6, 12, 0.12) 48%, rgba(4, 6, 12, 0.85) 100%);
-}
-
-.detailCardTop {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  color: var(--signal);
-}
-
-.detailCardBottom {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 14px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: "Orbitron", sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #ffffff;
-}
-
-/* Center Holographic Chamber */
-.chamberCol {
-  position: relative;
-  min-height: 680px;
+  min-height: 740px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 24px 72px;
+  padding: 58px 28px 80px;
   overflow: hidden;
+  border-right: 1px solid var(--hairline-strong);
   background:
-    linear-gradient(180deg, rgba(12, 82, 255, 0.08), rgba(4, 6, 12, 0.65)),
+    radial-gradient(ellipse 68% 58% at 50% 44%, rgba(12, 82, 255, 0.16), rgba(4, 6, 12, 0.9) 76%),
     repeating-linear-gradient(
       0deg,
       transparent 0px,
       transparent 39px,
-      rgba(45, 226, 230, 0.05) 40px
+      rgba(45, 226, 230, 0.045) 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 59px,
+      rgba(45, 226, 230, 0.03) 60px
     );
+}
+
+.holoCursorAura {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.holoGhostTitle {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+  font-family: "Syncopate", sans-serif;
+  font-size: clamp(64px, 9.5vw, 152px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(45, 226, 230, 0.11);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.holoWingRig {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(640px, 92%);
+  margin-left: calc(min(640px, 92%) / -2);
+  margin-top: -210px;
+  z-index: 2;
+  pointer-events: none;
+  color: var(--signal);
+}
+
+.holoWingSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 0 22px rgba(45, 226, 230, 0.36));
+  animation: wingBreathe 6.4s ease-in-out infinite;
 }
 
 .chamberHalo {
   position: absolute;
-  width: min(460px, 76%);
+  width: min(490px, 78%);
   aspect-ratio: 1;
   border-radius: 999px;
   border: 1px dashed rgba(45, 226, 230, 0.28);
-  animation: spinSlow 44s linear infinite;
+  animation: spinSlow 46s linear infinite;
   pointer-events: none;
+  z-index: 2;
 }
 
 .chamberHaloInner {
   position: absolute;
-  width: min(340px, 56%);
+  width: min(350px, 56%);
   aspect-ratio: 1;
   border-radius: 999px;
-  border: 1px solid rgba(12, 82, 255, 0.36);
-  box-shadow: 0 0 80px rgba(45, 226, 230, 0.14);
+  border: 1px solid rgba(12, 82, 255, 0.42);
+  box-shadow: 0 0 90px rgba(45, 226, 230, 0.16);
+  animation: spinSlow 32s linear infinite reverse;
   pointer-events: none;
+  z-index: 2;
+}
+
+.holoScanSweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 110px;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(45, 226, 230, 0.04) 45%,
+    rgba(45, 226, 230, 0.2) 96%,
+    var(--signal) 100%
+  );
+  animation: holoScanVertical 6.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.holoChamberTopHud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(4, 6, 12, 0.72);
+  backdrop-filter: blur(8px);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+}
+
+.holoHudBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--signal);
+  white-space: nowrap;
+}
+
+.holoHudCoords {
+  color: var(--ice-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .chamberRuler {
   position: absolute;
   left: 16px;
-  top: 28px;
-  bottom: 84px;
+  top: 66px;
+  bottom: 78px;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   font-family: "JetBrains Mono", monospace;
   font-size: 10px;
-  color: rgba(139, 155, 180, 0.55);
+  color: rgba(139, 155, 180, 0.56);
   pointer-events: none;
+}
+
+/* 3D Perspective Holographic Turntable Pedestal */
+.holoPedestalWrap {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  width: min(460px, 84%);
+  height: 118px;
+  z-index: 3;
+  perspective: 520px;
+  pointer-events: none;
+}
+
+.holoPedestalPlane {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(72deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.holoPedestalRingOuter {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1.5px solid rgba(45, 226, 230, 0.52);
+  box-shadow:
+    0 0 36px rgba(45, 226, 230, 0.28),
+    inset 0 0 42px rgba(12, 82, 255, 0.34);
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(45, 226, 230, 0.12) 0deg 6deg,
+      transparent 6deg 30deg
+    );
+  animation: spinSlow 24s linear infinite;
+}
+
+.holoPedestalRingInner {
+  position: absolute;
+  width: 66%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1px dashed var(--signal);
+  animation: spinSlow 18s linear infinite reverse;
+}
+
+.holoPedestalCore {
+  position: absolute;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(45, 226, 230, 0.42), transparent 70%);
+}
+
+.holoPedestalRipple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 46px;
+  margin-left: -70px;
+  margin-top: -23px;
+  border-radius: 999px;
+  border: 2px solid var(--signal);
+  box-shadow: 0 0 24px var(--signal);
+}
+
+/* Live Orthogonal SVG Laser Leader Beam */
+.holoLaserOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.holoLaserPathGlow {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 5;
+  stroke-opacity: 0.24;
+  filter: blur(2px);
+}
+
+.holoLaserPathCore {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 3;
+}
+
+.holoLaserKnee {
+  fill: var(--signal);
+}
+
+/* Model Assembly & Calibrated Outfit Anatomy Pins */
+.holoModelAnchorBox {
+  position: relative;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .chamberModelBtn {
   position: relative;
-  z-index: 4;
   border: 0;
   background: transparent;
   padding: 0;
@@ -1285,17 +1542,107 @@
 }
 
 .chamberModelImg {
-  max-height: 600px;
+  display: block;
+  max-height: 610px;
   width: auto;
   max-width: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 0 28px rgba(45, 226, 230, 0.32));
-  transition: transform 0.3s var(--ease-glide), filter 0.3s ease;
+  filter: drop-shadow(0 0 30px rgba(45, 226, 230, 0.34)) drop-shadow(0 18px 28px rgba(4, 6, 12, 0.85));
+  transition: transform 0.32s var(--ease-glide), filter 0.32s ease;
 }
 
 .chamberModelBtn:hover .chamberModelImg {
-  transform: scale(1.025);
-  filter: drop-shadow(0 0 40px rgba(45, 226, 230, 0.52));
+  transform: scale(1.018);
+  filter: drop-shadow(0 0 42px rgba(45, 226, 230, 0.56)) drop-shadow(0 18px 32px rgba(4, 6, 12, 0.9));
+}
+
+.anatomyPin {
+  position: absolute;
+  z-index: 8;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ice);
+}
+
+.anatomyPinPulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--signal);
+  transform: translate(-50%, -50%) rotate(45deg);
+  animation: pinSonar 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.anatomyPinCore {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--signal);
+  background: rgba(4, 6, 12, 0.9);
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: background 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.anatomyPin:hover .anatomyPinCore,
+.anatomyPinActive .anatomyPinCore {
+  background: var(--signal);
+  transform: translate(-50%, -50%) rotate(45deg) scale(1.22);
+  box-shadow: 0 0 16px var(--signal), 0 0 28px rgba(45, 226, 230, 0.65);
+}
+
+.anatomyPinTag {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(4, 6, 12, 0.88);
+  backdrop-filter: blur(8px);
+  font-family: "JetBrains Mono", "Orbitron", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ice);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: border-color 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.anatomyPinTagLeft {
+  right: calc(100% + 10px);
+}
+
+.anatomyPinTagRight {
+  left: calc(100% + 10px);
+}
+
+.anatomyPinTag > span:first-child {
+  color: var(--signal);
+}
+
+.anatomyPinActive .anatomyPinTag,
+.anatomyPin:hover .anatomyPinTag {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--ink);
+  box-shadow: 0 4px 20px rgba(45, 226, 230, 0.35);
+}
+
+.anatomyPinActive .anatomyPinTag > span:first-child,
+.anatomyPin:hover .anatomyPinTag > span:first-child {
+  color: var(--ink);
 }
 
 .overrideBar {
@@ -1303,7 +1650,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 6;
+  z-index: 7;
   border-top: 1px solid var(--hairline-strong);
   background: rgba(4, 6, 12, 0.92);
   padding: 12px 18px;
@@ -1318,6 +1665,18 @@
   font-size: 11px;
   letter-spacing: 0.14em;
   color: var(--signal);
+  white-space: nowrap;
+}
+
+.holoHintMicro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .overrideSegments {
@@ -1339,42 +1698,248 @@
   box-shadow: 0 0 10px var(--signal);
 }
 
-/* Inverted Cold-Ice Editorial Credits Slab */
-.creditsCol {
-  background: var(--ice);
-  color: var(--ink);
-  border-left: 1px solid var(--hairline-strong);
-  padding: 34px 28px;
+/* Right Console: Optical Magnifier Viewport + Cold-Ice Production Plate */
+.specimenInspectorCol {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 28px;
+  min-width: 0;
+  background: var(--void-2);
 }
 
-.creditsStamp {
+.opticalPanel {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--hairline-strong);
+  background: var(--void-2);
+}
+
+.opticalHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 14px;
-  border-bottom: 2px solid var(--ink);
+  gap: 12px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(4, 6, 12, 0.72);
+}
+
+.opticalTargetTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Orbitron", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--signal);
+  white-space: nowrap;
+}
+
+.opticalExpandBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  color: var(--ice);
   font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.opticalExpandBtn:hover {
+  background: var(--signal);
+  color: var(--ink);
+  border-color: var(--signal);
+}
+
+.opticalViewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.15 / 1;
+  overflow: hidden;
+  background: #03050a;
+  cursor: zoom-in;
+}
+
+.opticalImgStage {
+  position: absolute;
+  inset: 0;
+}
+
+.opticalImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+
+.opticalCornerTL,
+.opticalCornerBR {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.opticalCornerTL {
+  top: 10px;
+  left: 10px;
+  border-top: 2px solid var(--signal);
+  border-left: 2px solid var(--signal);
+}
+
+.opticalCornerBR {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 2px solid var(--signal);
+  border-right: 2px solid var(--signal);
+}
+
+.opticalMagTag {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  z-index: 3;
+  padding: 3px 8px;
+  background: rgba(4, 6, 12, 0.84);
+  border: 1px solid var(--hairline-strong);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--signal);
+  pointer-events: none;
+}
+
+.opticalTabRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--hairline);
+  background: var(--void);
+}
+
+.opticalTab {
+  position: relative;
+  border: 0;
+  border-right: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--muted);
+  padding: 14px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: "Orbitron", "JetBrains Mono", monospace;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  transition: background 0.22s ease, color 0.22s ease;
 }
 
-.creditsList {
+.opticalTab:last-child {
+  border-right: 0;
+}
+
+.opticalTab:hover {
+  background: rgba(45, 226, 230, 0.08);
+  color: var(--ice);
+}
+
+.opticalTabActive {
+  background: var(--cobalt);
+  color: #ffffff !important;
+  box-shadow: inset 0 -2px 0 var(--signal);
+}
+
+.opticalTabIdx {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--signal);
+}
+
+.opticalTabActive .opticalTabIdx {
+  color: var(--signal);
+}
+
+.opticalTabName {
+  white-space: nowrap;
+}
+
+/* Inverted Cold-Ice Artbook Production Dossier */
+.creditsPlate {
+  flex: 1;
+  background: var(--ice);
+  color: var(--ink);
+  padding: 28px 26px 24px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  justify-content: space-between;
+  gap: 24px;
 }
 
-.creditGroup {
+.creditsPlateHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.creditsPlateMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.creditsPlateLabel {
+  font-family: "Orbitron", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.creditsPlateSub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--cobalt);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.creditsBarcode {
+  width: 68px;
+  height: 22px;
+  color: var(--ink);
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.creditsPlateList {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.creditRowBlock {
+  padding-bottom: 14px;
   border-bottom: 1px solid rgba(4, 6, 12, 0.16);
-  padding-bottom: 18px;
 }
 
-.creditGroup:last-child {
+.creditRowBlock:last-child {
   border-bottom: 0;
   padding-bottom: 0;
 }
@@ -1382,38 +1947,101 @@
 .creditRole {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.18em;
   color: var(--cobalt);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
-.creditPerson {
+.creditPeopleStack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.creditShutterLink {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: clamp(20px, 1.8vw, 28px);
+  gap: 12px;
+  padding: 6px 10px 6px 0;
+  font-size: clamp(19px, 1.65vw, 25px);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--ink);
+  transition: color 0.24s ease, padding-left 0.24s var(--ease-glide);
+}
+
+.creditShutterLink::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cobalt);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s var(--ease-shutter);
+}
+
+.creditShutterLink:hover::before {
+  transform: scaleX(1);
+}
+
+.creditShutterLink:hover {
+  color: #ffffff;
+  padding-left: 12px;
+}
+
+.creditShutterText,
+.creditShutterArrow {
+  position: relative;
+  z-index: 1;
+}
+
+.creditShutterArrow {
+  flex-shrink: 0;
+  transition: transform 0.24s var(--ease-glide);
+}
+
+.creditShutterLink:hover .creditShutterArrow {
+  transform: translate(3px, -3px);
+}
+
+.creditStaticRow {
+  font-size: clamp(19px, 1.65vw, 25px);
   font-weight: 900;
   line-height: 1.3;
   padding: 4px 0;
-  transition: color 0.2s ease, transform 0.2s ease;
 }
 
-a.creditPerson:hover {
-  color: var(--cobalt);
-  transform: translateX(6px);
-}
-
-.creditsFooterNote {
+.creditsPlateFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  line-height: 1.6;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
   color: rgba(4, 6, 12, 0.72);
-  border-top: 1px solid rgba(4, 6, 12, 0.2);
+  border-top: 1px solid rgba(4, 6, 12, 0.22);
   padding-top: 14px;
+}
+
+.creditsUnlockTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: var(--ink);
+  color: var(--signal);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
 }
 
 /* Detail Lightbox */
@@ -1659,12 +2287,34 @@ a.creditPerson:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 18px 24px;
   border-bottom: 1px solid var(--hairline);
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   color: var(--signal);
+}
+
+.channelsHeaderLabel {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.channelsHeaderLabel > span {
+  white-space: nowrap;
+}
+
+.channelsHeaderSep {
+  opacity: 0.6;
+}
+
+.channelsHeaderCount {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .channelStrip {
@@ -1707,6 +2357,11 @@ a.creditPerson:hover {
   display: flex;
   align-items: center;
   gap: 20px;
+  min-width: 0;
+}
+
+.channelTextCol {
+  min-width: 0;
 }
 
 .channelIndex {
@@ -1714,6 +2369,7 @@ a.creditPerson:hover {
   font-size: 28px;
   font-weight: 900;
   color: var(--signal);
+  flex-shrink: 0;
   transition: color 0.25s ease;
 }
 
@@ -1727,12 +2383,35 @@ a.creditPerson:hover {
   letter-spacing: 0.04em;
 }
 
+.channelSub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 11px;
+  opacity: 0.76;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.channelSubTag,
+.channelSubCn {
+  white-space: nowrap;
+}
+
+.channelSubSep {
+  opacity: 0.6;
+}
+
 .channelArrow {
   position: relative;
   z-index: 1;
   font-family: "JetBrains Mono", monospace;
   font-size: 14px;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Interactive Systems Hardware Bay */
@@ -2117,6 +2796,8 @@ a.creditPerson:hover {
   gap: 14px;
   text-align: left;
   cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 54px;
   transition: background 0.18s ease, padding-left 0.18s ease;
 }
 
@@ -2135,6 +2816,10 @@ a.creditPerson:hover {
   color: var(--muted);
 }
 
+.songRowInfo {
+  display: contents;
+}
+
 .songRowTitle {
   font-size: 15px;
   font-weight: 700;
@@ -2142,6 +2827,13 @@ a.creditPerson:hover {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+
+.songRowNameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .songRowSecret .songRowTitle {
@@ -2214,7 +2906,28 @@ a.creditPerson:hover {
   z-index: 6;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
+}
+
+.cinemaHudTopRow {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cinemaScrubTrack {
+  width: 100%;
+  height: 2px;
+  background: rgba(232, 244, 250, 0.14);
+  overflow: hidden;
+}
+
+.cinemaScrubFill {
+  width: 100%;
+  height: 100%;
+  background: var(--prism);
+  transform-origin: left center;
+  will-change: transform;
 }
 
 .cinemaCounter {
@@ -2233,31 +2946,59 @@ a.creditPerson:hover {
   line-height: 1.3;
   color: #ffffff;
   min-height: 88px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .cinemaVideoMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 10px 18px;
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
   letter-spacing: 0.14em;
   color: var(--signal);
 }
 
+.cinemaActionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cinemaScrollCue {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .cinemaProgressRail {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 8px;
+  gap: 10px;
 }
 
-.cinemaDotWrap {
-  width: 18px;
-  height: 18px;
+.cinemaDotBtn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.cinemaDotBtn:hover .cinemaDot {
+  background: var(--signal);
+  transform: scale(1.25);
 }
 
 .cinemaDot {
@@ -2357,12 +3098,28 @@ a.creditPerson:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   margin-bottom: 24px;
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
   letter-spacing: 0.18em;
   color: var(--signal);
+}
+
+.contactHeadDesktop {
+  white-space: nowrap;
+}
+
+.contactHeadMobile {
+  display: none;
+  white-space: nowrap;
+}
+
+.contactSpaceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .contactSheetGrid {
@@ -2484,6 +3241,7 @@ a.creditPerson:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 12px 18px;
   border-bottom: 1px solid var(--hairline-strong);
   background: var(--void-2);
@@ -2491,6 +3249,10 @@ a.creditPerson:hover {
   font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--signal);
+}
+
+.monitorBar > span {
+  white-space: nowrap;
 }
 
 .monitorVideo {
@@ -2620,23 +3382,48 @@ a.creditPerson:hover {
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1120px) {
-  .specimenGrid {
-    grid-template-columns: 1fr 1.6fr;
+  .heroStageCenter {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 20px;
   }
 
-  .creditsCol {
-    grid-column: 1 / -1;
-    border-left: 0;
-    border-top: 1px solid var(--hairline-strong);
+  .heroRightTelemetry {
+    padding: 18px;
   }
 
-  .creditsList {
+  .btnShutterPrimary,
+  .btnShutterGhost {
+    font-size: 11px;
+    padding: 13px 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .btnShutterPrimary > span,
+  .btnShutterGhost > span {
+    gap: 5px;
+  }
+
+  .specimenDeck {
+    grid-template-columns: 1fr;
+  }
+
+  .holoChamber {
+    min-height: 620px;
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline-strong);
+  }
+
+  .holoLaserOverlay {
+    display: none;
+  }
+
+  .creditsPlateList {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
   }
 
-  .creditGroup {
+  .creditRowBlock {
     border-bottom: 0;
     padding-bottom: 0;
   }
@@ -2699,8 +3486,84 @@ a.creditPerson:hover {
     width: 100%;
   }
 
+  .menuContents {
+    padding-bottom: 22px;
+  }
+
+  .menuTopHeader {
+    padding-top: 24px;
+    padding-right: 78px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    gap: 8px;
+  }
+
+  .menuNavList {
+    margin-top: 22px;
+  }
+
+  .menuNavLink {
+    padding: 13px 6px;
+    gap: 10px;
+  }
+
+  .menuNavLabel {
+    font-size: clamp(15px, 4.3vw, 20px);
+    letter-spacing: 0.04em;
+  }
+
+  .menuNavCn {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .menuActionStrip {
+    margin-top: 18px;
+  }
+
+  .menuActionBtn {
+    padding: 12px 8px;
+    gap: 4px;
+  }
+
+  .menuActionBtn small {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
+  .menuActionBtn strong {
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .menuMetaRow {
+    margin-top: 18px;
+    padding-top: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .menuMetaLeft {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .menuRouteLinks {
+    width: 100%;
+    gap: 16px;
+    font-size: 11px;
+  }
+
   .beaconLiveLink {
     display: none;
+  }
+
+  .hero {
+    min-height: 580px;
   }
 
   .heroSideLeft,
@@ -2714,8 +3577,20 @@ a.creditPerson:hover {
 
   .heroStageCenter {
     grid-template-columns: 1fr;
-    padding-bottom: 72px;
-    gap: 18px;
+    padding-bottom: 66px;
+    gap: 16px;
+  }
+
+  .heroCrestRow {
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+
+  .heroCrestIcon {
+    width: 38px;
+    height: 22px;
   }
 
   .heroHeadline {
@@ -2747,68 +3622,361 @@ a.creditPerson:hover {
 
   .sectionHeader {
     padding: 0 var(--gutter);
+    gap: 12px;
   }
 
-  .specimenGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .detailCol {
-    flex-direction: row;
-    border-right: 0;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .detailCard {
-    min-height: 118px;
-    border-bottom: 0;
-    border-right: 1px solid var(--hairline);
-  }
-
-  .detailCardTop {
-    padding: 8px 10px;
+  .sectionMeta {
     font-size: 10px;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
   }
 
-  .detailCardBottom {
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
-    font-size: 10px;
-    letter-spacing: 0.05em;
+  .monumentTitle {
+    font-size: clamp(20px, 5.5vw, 38px);
   }
 
-  .detailCardBottom .cross {
+  .sectionSideBadge {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+
+  .holoChamber {
+    min-height: 520px;
+    padding: 52px 14px 66px;
+  }
+
+  .holoChamberTopHud {
+    padding: 9px 10px;
+    gap: 8px;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+
+  .holoHudDetailSuffix {
     display: none;
   }
 
-  .detailCard:last-child {
-    border-right: 0;
+  .chamberModelImg {
+    max-height: 410px;
   }
 
-  .songTab {
+  .chamberRuler {
+    left: 10px;
+    top: 56px;
+    bottom: 62px;
+    font-size: 9px;
+  }
+
+  .holoPedestalWrap {
+    bottom: 44px;
+    height: 84px;
+  }
+
+  .anatomyPinTag {
+    padding: 3px 6px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+
+  .anatomyPinTagLeft {
+    right: calc(100% + 6px);
+  }
+
+  .anatomyPinTagRight {
+    left: calc(100% + 6px);
+  }
+
+  .holoHintMicro {
+    display: none;
+  }
+
+  .opticalHeader {
+    padding: 11px 14px;
+  }
+
+  .opticalTargetTitle {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .opticalTab {
+    padding: 12px 8px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    gap: 5px;
+  }
+
+  .creditsPlate {
+    padding: 22px 18px 20px;
+  }
+
+  .creditsPlateList {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .creditRowBlock {
+    border-bottom: 1px solid rgba(4, 6, 12, 0.16);
+    padding-bottom: 12px;
+  }
+
+  .creditRowBlock:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .overrideBar {
     padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .overrideLabel {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .overrideSegments {
+    gap: 3px;
+  }
+
+  .overrideSegment {
+    width: 9px;
+    height: 7px;
+  }
+
+  .channelsBlockHeader {
+    padding: 14px 16px;
     font-size: 10px;
     letter-spacing: 0.08em;
   }
 
+  .channelStrip {
+    padding: 18px 16px;
+    gap: 10px;
+  }
+
+  .channelStripInner {
+    gap: 14px;
+  }
+
+  .channelIndex {
+    font-size: 22px;
+  }
+
+  .channelName {
+    font-size: 19px;
+  }
+
+  .channelSub {
+    font-size: 10.5px;
+  }
+
+  .channelSubSep {
+    display: none;
+  }
+
+  .channelArrow {
+    font-size: 12px;
+  }
+
+  .monitorBar {
+    padding: 10px 12px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  .songConsole {
+    margin-top: 28px;
+  }
+
+  .songDeckLeft {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .vinylStage {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 14px;
+    padding: 0;
+  }
+
+  .holoDisc {
+    width: 74px;
+    height: 74px;
+    padding: 7px;
+    flex-shrink: 0;
+  }
+
+  .holoDiscCore {
+    width: 28px;
+    height: 28px;
+    border-width: 1.5px;
+    font-size: 8px;
+  }
+
+  .previewTrackBox {
+    margin-top: 0;
+    padding: 10px 12px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .previewLabel {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
+
+  .previewTitle {
+    margin: 4px 0 2px;
+    font-size: 16px;
+  }
+
+  .previewArtist {
+    font-size: 11px;
+  }
+
+  .previewCmd {
+    margin-top: 8px;
+    padding: 6px 8px;
+    font-size: 10.5px;
+  }
+
+  .pityReactor {
+    padding-top: 12px;
+    gap: 10px;
+  }
+
+  .pityMeta {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .pityMeterTrack {
+    height: 6px;
+  }
+
+  .randomBtn {
+    padding: 12px 14px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+  }
+
+  .songToolbar {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .songSearchWrap {
+    min-width: 0;
+    padding: 0 12px;
+    gap: 8px;
+    border-right: 0;
+  }
+
+  .songSearchInput {
+    height: 46px;
+    font-size: 13px;
+  }
+
+  .songCountBadge {
+    height: 46px;
+    padding: 0 12px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    border-left: 1px solid var(--hairline);
+    flex-shrink: 0;
+  }
+
+  .songTabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 0;
+  }
+
+  .songTab {
+    justify-content: center;
+    padding: 11px 6px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    gap: 5px;
+  }
+
+  .songTab:nth-child(3n) {
+    border-right: 0;
+  }
+
+  .songListScroll {
+    height: min(440px, 56svh);
+    padding-bottom: 52px;
+  }
+
+  .songRow {
+    grid-template-columns: 32px 1fr auto;
+    padding: 13px 14px;
+    gap: 10px;
+    contain-intrinsic-size: auto 62px;
+  }
+
+  .songRow:hover {
+    padding-left: 14px;
+  }
+
+  .songRowIdx {
+    font-size: 11px;
+  }
+
+  .songRowInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .songRowTitle {
+    font-size: 14px;
+    gap: 6px;
+  }
+
+  .songRowArtist {
+    display: block;
+    font-size: 11px;
+  }
+
+  .songRowArtist:empty {
+    display: none;
+  }
+
+  .songRowAction {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 5px 8px;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(45, 226, 230, 0.06);
+  }
+
   .consoleDock {
     right: 12px;
-    bottom: 56px;
+    bottom: 16px;
+  }
+
+  .dockHiddenOnHero {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(20px);
+  }
+
+  .dockHiddenOnHero .dockToggle {
+    pointer-events: none;
   }
 
   .dockToggle {
     width: 48px;
     height: 48px;
     font-size: 8px;
-  }
-
-  .chamberCol {
-    min-height: 520px;
-  }
-
-  .creditsList {
-    grid-template-columns: 1fr;
   }
 
   .slabLive,
@@ -2830,41 +3998,957 @@ a.creditPerson:hover {
     margin-left: 0;
   }
 
-  .songRow {
-    grid-template-columns: 38px 1fr auto;
-  }
-
-  .songRowArtist {
-    display: none;
-  }
-
   .cinemaTimeline {
-    height: auto;
+    height: 360svh;
   }
 
   .cinemaSticky {
-    position: relative;
-    height: auto;
-    grid-template-columns: 1fr;
-    padding-top: 32px;
-    padding-bottom: 32px;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 82px var(--gutter) 28px;
+    gap: 18px;
+  }
+
+  .cinemaStackStage {
+    order: 1;
+    aspect-ratio: 16 / 9;
+    max-height: 36svh;
+    flex-shrink: 0;
+  }
+
+  .cinemaLeftHud {
+    order: 2;
+    gap: 12px;
+  }
+
+  .cinemaHudTopRow {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cinemaCounter {
+    font-size: clamp(36px, 10vw, 48px);
+  }
+
+  .cinemaProgressRail {
+    gap: 6px;
   }
 
   .cinemaVideoTitle {
-    min-height: auto;
+    font-size: clamp(17px, 4.8vw, 22px);
+    line-height: 1.35;
+    min-height: 2.7em;
+  }
+
+  .cinemaVideoMeta {
+    font-size: 11px;
+    gap: 6px 14px;
+    letter-spacing: 0.1em;
+  }
+
+  .cinemaActionRow {
+    margin-top: 4px;
+    padding-right: 58px;
+  }
+
+  .cinemaScrollCue {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .contactSheetHead {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    margin-bottom: 18px;
+  }
+
+  .contactHeadDesktop {
+    display: none;
+  }
+
+  .contactHeadMobile {
+    display: inline;
   }
 
   .contactSheetGrid {
     grid-template-columns: 1fr;
   }
 
+  .contactCard:nth-child(n + 9) {
+    display: none;
+  }
+
   .footer {
-    padding: 36px var(--gutter) 96px;
+    padding: 36px var(--gutter) 86px;
     grid-template-columns: 1fr;
     text-align: center;
   }
 
+  .footerCopy {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    line-height: 1.7;
+    text-wrap: balance;
+  }
+
   .footerCheatHint {
     text-align: center;
+  }
+}
+
+@media (max-width: 860px) and (max-height: 700px) {
+  .heroStageCenter {
+    padding-bottom: 58px;
+    gap: 12px;
+  }
+
+  .heroLockup {
+    gap: 8px;
+  }
+
+  .heroRightTelemetry {
+    padding: 13px 14px;
+  }
+
+  .heroProjectName {
+    margin: 8px 0 4px;
+    font-size: 16px;
+  }
+
+  .heroStatusLine {
+    margin-bottom: 12px;
+  }
+
+  .menuNavList {
+    margin-top: 16px;
+  }
+
+  .menuNavLink {
+    padding: 10px 6px;
+  }
+
+  .menuActionStrip {
+    margin-top: 14px;
+  }
+
+  .menuMetaRow {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+}
+
+/* ==========================================================================
+   CONCERT STAGE ENTRANCE RITUAL (PROJECT BLUE MORPHO IGNITION CURTAIN)
+   ========================================================================== */
+.introOverlay {
+  --void: #04060c;
+  --signal: #2de2e6;
+  --cobalt: #0c52ff;
+  --ice: #e8f4fa;
+  --ink: #04060c;
+  --muted: #8b9bb4;
+  --hairline-strong: rgba(45, 226, 230, 0.34);
+  --prism: linear-gradient(125deg, #2de2e6 0%, #1b68ff 46%, #8b5cf6 80%, #6cf9ff 100%);
+  --gutter: clamp(16px, 2.4vw, 36px);
+
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  overflow: hidden;
+  user-select: none;
+  cursor: pointer;
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.introOverlay[data-overdrive="true"] {
+  --signal: #e879f9;
+  --cobalt: #6d28d9;
+  --hairline-strong: rgba(232, 121, 249, 0.48);
+  --prism: linear-gradient(125deg, #e879f9 0%, #2de2e6 50%, #7c3aed 100%);
+}
+
+.introOverlayRevealing {
+  pointer-events: none;
+  cursor: default;
+}
+
+.introSlats {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  pointer-events: none;
+}
+
+.introSlatsCobalt {
+  z-index: 1;
+}
+
+.introSlatsObsidian {
+  z-index: 2;
+}
+
+.introSlatBladeCobalt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, var(--cobalt) 0%, #0935b8 72%, var(--signal) 100%);
+  border-bottom: 2px solid var(--signal);
+  box-shadow: inset 0 -20px 32px rgba(45, 226, 230, 0.36);
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.introSlatBladeObsidian {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--void);
+  border-right: 1px solid rgba(45, 226, 230, 0.08);
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.introSplitSeam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  z-index: 5;
+  background: linear-gradient(180deg, transparent 0%, var(--signal) 22%, #ffffff 50%, var(--signal) 78%, transparent 100%);
+  box-shadow: 0 0 26px var(--signal), 0 0 56px rgba(45, 226, 230, 0.72);
+  transform-origin: center center;
+  pointer-events: none;
+}
+
+.introGridLines {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: var(--gutter) 1fr 1fr 1fr 1fr var(--gutter);
+  pointer-events: none;
+}
+
+.introGridLines span {
+  display: block;
+  height: 100%;
+  border-right: 1px solid rgba(45, 226, 230, 0.14);
+  transform-origin: top center;
+}
+
+.introHudLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.introTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px var(--gutter) 0;
+  gap: 16px;
+}
+
+.introCornerTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--signal);
+}
+
+.introSkipBtn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(4, 6, 12, 0.76);
+  color: var(--ice);
+  font-family: "Orbitron", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.introSkipBtn:hover {
+  background: var(--signal);
+  color: var(--ink);
+  border-color: var(--signal);
+}
+
+.introSkipKey {
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  opacity: 0.85;
+}
+
+.introBottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--gutter) 24px;
+  gap: 16px;
+}
+
+.introStatusReadout {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.introStatusDot {
+  width: 6px;
+  height: 6px;
+  background: var(--signal);
+  box-shadow: 0 0 10px var(--signal);
+}
+
+.introPercentReadout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.introPercentReadout strong {
+  font-family: "Orbitron", monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--signal);
+  font-variant-numeric: tabular-nums;
+}
+
+.introCenterStage {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--gutter);
+  gap: 24px;
+  pointer-events: none;
+}
+
+.introPrismBeam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--prism);
+  box-shadow: 0 0 24px rgba(45, 226, 230, 0.65);
+  transform-origin: center center;
+}
+
+.introCrestChamber {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 28px;
+}
+
+.introHaloGlow {
+  position: absolute;
+  width: 260px;
+  height: 160px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(45, 226, 230, 0.34) 0%,
+    rgba(12, 82, 255, 0.22) 44%,
+    transparent 74%
+  );
+  filter: blur(18px);
+}
+
+.introOverlay[data-overdrive="true"] .introHaloGlow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(232, 121, 249, 0.38) 0%,
+    rgba(109, 40, 217, 0.24) 44%,
+    transparent 74%
+  );
+}
+
+.introDiamondPulse {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border: 1px solid var(--signal);
+  box-shadow: 0 0 24px rgba(45, 226, 230, 0.45);
+}
+
+.introReticleFrame {
+  position: absolute;
+  width: 276px;
+  height: 152px;
+  border: 1px solid rgba(45, 226, 230, 0.16);
+}
+
+.introReticleFrame::before,
+.introReticleFrame::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--signal);
+  border-style: solid;
+}
+
+.introReticleFrame::before {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+}
+
+.introReticleFrame::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 2px 2px 0;
+}
+
+.introMorphoSvg {
+  position: relative;
+  z-index: 2;
+  width: 220px;
+  height: auto;
+  color: var(--signal);
+  filter: drop-shadow(0 0 18px rgba(45, 226, 230, 0.62));
+}
+
+.introTitleStack {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.introEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: var(--signal);
+}
+
+.introMainWord {
+  font-family: "Syncopate", "Orbitron", sans-serif;
+  font-size: clamp(28px, 4.4vw, 56px);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  padding-left: 0.26em;
+  color: #ffffff;
+  text-shadow: 0 0 34px rgba(45, 226, 230, 0.4);
+}
+
+.introCalligraphy {
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: clamp(22px, 2.6vw, 34px);
+  letter-spacing: 0.18em;
+  color: var(--signal);
+  text-shadow: 0 0 24px rgba(45, 226, 230, 0.52);
+}
+
+.introProgressTrack {
+  position: relative;
+  z-index: 2;
+  width: min(340px, 72vw);
+  height: 2px;
+  background: rgba(232, 244, 250, 0.14);
+  overflow: hidden;
+}
+
+.introProgressFill {
+  width: 100%;
+  height: 100%;
+  background: var(--prism);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@media (max-width: 860px) {
+  .introGridLines {
+    grid-template-columns: var(--gutter) 1fr 1fr var(--gutter);
+  }
+
+  .introGridLines span:nth-child(n + 5) {
+    display: none;
+  }
+
+  .introMorphoSvg {
+    width: 156px;
+  }
+
+  .introReticleFrame {
+    width: 210px;
+    height: 126px;
+  }
+
+  .introMainWord {
+    font-size: clamp(22px, 7.6vw, 34px);
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+  }
+
+  .introEyebrow {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .introCalligraphy {
+    font-size: clamp(20px, 6vw, 28px);
+  }
+
+  .introTopBar,
+  .introBottomBar {
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 10px;
+  }
+
+  .introStatusReadout {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .introPercentReadout {
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .introPercentReadout strong {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .introOverlay {
+    display: none !important;
+  }
+
+  .holoScanSweep,
+  .holoWingSvg,
+  .anatomyPinPulse,
+  .holoPedestalRingOuter,
+  .holoPedestalRingInner {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   LIVE2D CUBISM 5 DESKTOP PET — Q版丝瓜 (MorphoPet)
+   ========================================================================== */
+.petRoot {
+  position: fixed;
+  z-index: 58;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+  transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.petRoot[data-dragging="true"] {
+  transition: none;
+}
+
+.petCanvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  pointer-events: auto;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+  transition: filter 0.25s ease;
+}
+
+.petRoot[data-dragging="true"] .petCanvas {
+  cursor: grabbing;
+  filter: drop-shadow(0 18px 34px rgba(45, 226, 230, 0.32));
+}
+
+.petFloorGlow {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 68%;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(45, 226, 230, 0.34) 0%,
+    rgba(12, 82, 255, 0.14) 55%,
+    transparent 76%
+  );
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.petPatSpark {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  color: var(--signal);
+  filter: drop-shadow(0 0 10px var(--signal));
+  pointer-events: none;
+}
+
+.petBubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 6px;
+  min-width: 176px;
+  max-width: min(260px, calc(100vw - 28px));
+  padding: 10px 13px;
+  background: rgba(5, 10, 22, 0.92);
+  border: 1px solid var(--signal);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(45, 226, 230, 0.16);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.petBubble::after {
+  content: "";
+  position: absolute;
+  left: 26px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: rgba(5, 10, 22, 0.95);
+  border-right: 1px solid var(--signal);
+  border-bottom: 1px solid var(--signal);
+  transform: rotate(45deg);
+}
+
+.petBubbleRight {
+  left: auto;
+  right: 6px;
+}
+
+.petBubbleRight::after {
+  left: auto;
+  right: 26px;
+}
+
+.petBubbleName {
+  display: inline-block;
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--signal);
+  margin-bottom: 4px;
+}
+
+.petBubbleText {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #edf7fc;
+  word-break: break-word;
+}
+
+.petToolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%) translateY(4px);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: rgba(4, 8, 18, 0.86);
+  border: 1px solid var(--hairline-strong);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+  opacity: 0.28;
+  transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+}
+
+.petRoot:hover .petToolbar,
+.petRoot:focus-within .petToolbar,
+.petToolbarVisible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  border-color: var(--signal);
+}
+
+.petToolBtn {
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cfe4f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.petToolBtn:hover {
+  background: rgba(45, 226, 230, 0.14);
+  border-color: rgba(45, 226, 230, 0.4);
+  color: #ffffff;
+}
+
+.petToolBtnActive {
+  background: var(--signal);
+  color: var(--ink) !important;
+}
+
+.petExprTray {
+  position: absolute;
+  left: calc(100% + 6px);
+  bottom: 10px;
+  z-index: 7;
+  width: 196px;
+  padding: 7px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  background: rgba(4, 8, 18, 0.94);
+  border: 1px solid var(--signal);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+
+.petExprTrayRight {
+  left: auto;
+  right: calc(100% + 6px);
+}
+
+.petExprBtn {
+  border: 1px solid var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d8ecf6;
+  padding: 5px 4px;
+  font-family: "JetBrains Mono", "Noto Sans SC", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.petExprBtn:hover {
+  border-color: var(--signal);
+  color: #ffffff;
+  background: rgba(45, 226, 230, 0.18);
+}
+
+.petExprBtnActive,
+.petExprBtnActive:hover {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--ink) !important;
+  font-weight: 800;
+}
+
+.petLoadingBadge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgba(4, 8, 18, 0.88);
+  border: 1px solid var(--hairline-strong);
+  backdrop-filter: blur(10px);
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 11px;
+  color: var(--signal);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.petLoadingAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1.5px solid var(--signal);
+  object-fit: cover;
+  box-shadow: 0 0 18px rgba(45, 226, 230, 0.35);
+}
+
+.petFallbackBtn {
+  position: absolute;
+  inset: 16px;
+  z-index: 3;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.petFallbackImg {
+  width: 112px;
+  height: 112px;
+  border-radius: 999px;
+  border: 2px solid var(--signal);
+  object-fit: cover;
+  box-shadow: 0 10px 28px rgba(45, 226, 230, 0.25);
+}
+
+/* Minimized / Mobile Wake Pill */
+.petWakePill {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 58;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 13px 5px 5px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(4, 8, 18, 0.88);
+  color: #e8f4fa;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.petWakePill:hover {
+  border-color: var(--signal);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(45, 226, 230, 0.22);
+}
+
+.petWakeAvatarWrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.petWakeAvatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  border: 1.5px solid var(--signal);
+  object-fit: cover;
+  display: block;
+}
+
+.petWakeDot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--signal);
+  border: 1.5px solid #040812;
+  box-shadow: 0 0 8px var(--signal);
+}
+
+.petWakeLabel {
+  font-family: "JetBrains Mono", "Noto Sans SC", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .petToolbar {
+    opacity: 0.92;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .petExprTray {
+    width: 176px;
+    padding: 6px;
+    gap: 4px;
+  }
+
+  .petExprBtn {
+    font-size: 10.5px;
+    padding: 5px 3px;
+  }
+
+  .petWakePill {
+    left: 12px;
+    bottom: 16px;
+    padding: 4px 11px 4px 4px;
+    gap: 7px;
+    transition: bottom 0.3s ease, border-color 0.22s ease, transform 0.22s ease;
+  }
+
+  .petWakePillHero {
+    bottom: 52px;
+  }
+
+  .petWakeAvatarWrap {
+    width: 32px;
+    height: 32px;
+  }
+
+  .petWakeLabel {
+    font-size: 11px;
   }
 }

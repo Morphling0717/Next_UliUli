@@ -57,6 +57,22 @@ const sparseProductionConfig = {
   live: {
     title: '直播状态',
     rules: ['优先点歌单内的歌曲', '  ', '舰长 无限点歌'],
+    links: [
+      {
+        title: '丝瓜歌锅里',
+        url: 'https://space.bilibili.com/3546779356235807/lists/5897743?type=season',
+        icon: 'Music',
+        color: 'pink',
+      },
+      {
+        title: '自定义合集',
+        url: 'https://example.com/custom',
+        icon: 'Video',
+        color: 'cyan',
+        subtitleTag: '',
+        subtitleCn: '',
+      },
+    ],
   },
   games: {
     migratingTitle: 'DEAD FIELD',
@@ -91,6 +107,30 @@ assert.equal(sanitized.pwa.installTitle, DEFAULT_SITE_CONFIG.pwa.installTitle);
 assert.equal(sanitized.offline.retryButton, DEFAULT_SITE_CONFIG.offline.retryButton);
 assert.equal(sanitized.errors.retryText, DEFAULT_SITE_CONFIG.errors.retryText);
 
+// New Morpho CMS sections & backward compatibility for legacy DB links
+assert.equal(sanitized.entrance.mainWord, DEFAULT_SITE_CONFIG.entrance.mainWord);
+assert.deepEqual(sanitized.entrance.statusSteps, DEFAULT_SITE_CONFIG.entrance.statusSteps);
+assert.equal(sanitized.navigation.brandTitle, DEFAULT_SITE_CONFIG.navigation.brandTitle);
+assert.equal(sanitized.navigation.menuLinks.length, DEFAULT_SITE_CONFIG.navigation.menuLinks.length);
+assert.equal(sanitized.hero.ghostWord, DEFAULT_SITE_CONFIG.hero.ghostWord);
+assert.equal(sanitized.hero.liveRoomBtnText, DEFAULT_SITE_CONFIG.hero.liveRoomBtnText);
+assert.equal(sanitized.model.sectionMeta, DEFAULT_SITE_CONFIG.model.sectionMeta);
+assert.deepEqual(sanitized.model.rulerMarks, DEFAULT_SITE_CONFIG.model.rulerMarks);
+assert.equal(sanitized.live.titlePrefix, DEFAULT_SITE_CONFIG.live.titlePrefix);
+assert.equal(sanitized.live.links[0].subtitleTag, 'VOCAL ARCHIVE');
+assert.equal(sanitized.live.links[0].subtitleCn, '直播歌切与翻唱合集');
+assert.equal(sanitized.live.links[1].subtitleTag, '');
+assert.equal(sanitized.live.links[1].subtitleCn, '');
+assert.equal(sanitized.gallery.watchBtnLabel, DEFAULT_SITE_CONFIG.gallery.watchBtnLabel);
+assert.equal(sanitized.song_ui.copyTag, DEFAULT_SITE_CONFIG.song_ui.copyTag);
+assert.equal(sanitized.videos.channelNormal, DEFAULT_SITE_CONFIG.videos.channelNormal);
+assert.equal(sanitized.footer.finaleTitle, DEFAULT_SITE_CONFIG.footer.finaleTitle);
+assert.equal(sanitized.footer.finaleSubtitle, '');
+assert.equal(sanitized.pet.enabled, true);
+assert.equal(sanitized.pet.name, DEFAULT_SITE_CONFIG.pet.name);
+assert.equal(sanitized.pet.expressionNames.key5, '麦克风');
+assert.equal(sanitized.pet.greetings.length > 0, true);
+
 // Runtime derived & dead fields must be stripped from editable config
 assert.equal('activeTopics' in sanitized, false);
 assert.equal('mailEnabled' in sanitized, false);
@@ -111,17 +151,28 @@ assert.equal('activeTopics' in sanitized, false);
 
 // 3. Explicit empty arrays on editable lists are preserved (delete-all works)
 const clearedLists = sanitizeEditableSiteConfig({
-  model: { details: [], credits: [] },
+  model: { details: [], credits: [], rulerMarks: [] },
   live: { rules: [], links: [] },
   seo: { keywords: ['  丝瓜 ', '丝瓜', '', 'UliUli'] },
+  entrance: { statusSteps: [] },
+  navigation: { menuLinks: [] },
+  footer: { finaleSubtitle: '自定义终幕副标题' },
+  pet: { enabled: false, idleLines: [], greetings: [] },
 });
 assert.deepEqual(clearedLists.model.details, []);
 assert.deepEqual(clearedLists.model.credits, []);
+assert.deepEqual(clearedLists.model.rulerMarks, []);
 assert.deepEqual(clearedLists.live.rules, []);
 assert.deepEqual(clearedLists.live.links, []);
 assert.deepEqual(clearedLists.seo.keywords, ['丝瓜', 'UliUli']);
+assert.deepEqual(clearedLists.entrance.statusSteps, DEFAULT_SITE_CONFIG.entrance.statusSteps);
+assert.deepEqual(clearedLists.navigation.menuLinks, DEFAULT_SITE_CONFIG.navigation.menuLinks);
+assert.equal(clearedLists.footer.finaleSubtitle, '自定义终幕副标题');
+assert.equal(clearedLists.pet.enabled, false);
+assert.deepEqual(clearedLists.pet.idleLines, []);
+assert.deepEqual(clearedLists.pet.greetings, DEFAULT_SITE_CONFIG.pet.greetings);
 
-// 4. Static audit on AdminTabContent.tsx to prevent regressions
+// 4. Static audit on AdminTabContent.tsx to prevent regressions and ensure full CMS coverage
 const adminTabSource = fs.readFileSync(
   path.join(root, 'app/admin/components/AdminTabContent.tsx'),
   'utf8',
@@ -136,5 +187,35 @@ assert.equal(
   false,
   'AdminTabContent must not hardcode non-empty fallback strings inside controlled value={... || "..."}',
 );
+
+// Verify every leaf key in DEFAULT_SITE_CONFIG is referenced in AdminTabContent.tsx
+for (const [section, sectionVal] of Object.entries(DEFAULT_SITE_CONFIG)) {
+  if (!sectionVal || typeof sectionVal !== 'object') continue;
+  for (const [key, val] of Object.entries(sectionVal)) {
+    if (val && typeof val === 'object' && !Array.isArray(val)) {
+      for (const subKey of Object.keys(val)) {
+        const needle = `config.${section}.${key}.${subKey}`;
+        assert.equal(
+          adminTabSource.includes(needle),
+          true,
+          `Missing admin editor binding for ${needle}`,
+        );
+      }
+    } else if (section === 'gacha') {
+      assert.equal(
+        adminTabSource.includes(`gachaConfig.${key}`),
+        true,
+        `Missing admin editor binding for gacha.${key}`,
+      );
+    } else {
+      const needle = `config.${section}.${key}`;
+      assert.equal(
+        adminTabSource.includes(needle),
+        true,
+        `Missing admin editor binding for ${needle}`,
+      );
+    }
+  }
+}
 
 console.log('PASS site-config schema, sanitization, runtime fields, and AdminTabContent guards.');

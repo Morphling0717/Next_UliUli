@@ -7,6 +7,7 @@ export type {
   EditableSiteConfig,
   LiveLink,
   LiveSchedule,
+  NavMenuItem,
   RuntimeSiteConfig,
   SongCategory,
 } from "@/lib/site-config";
@@ -39,6 +40,8 @@ export interface AssetFile {
 
 export type AdminTabId =
   | "hero"
+  | "entrance"
+  | "pet"
   | "model"
   | "live"
   | "video"

@@ -2,16 +2,10 @@
 
 import React from "react";
 import { ArrowUpRight, Calendar, Gamepad2, Gift, Info, Mail, Radio } from "lucide-react";
-import type { SiteConfig } from "@/app/admin/types";
-import type { LinkItem } from "@/components/Dashboard";
+import type { LiveLink, SiteConfig } from "@/app/admin/types";
+import { DEFAULT_SITE_CONFIG } from "@/lib/site-config";
 import { Cross, FlickerReveal, FlickerText, PartsLine } from "./MorphoPrimitives";
 import styles from "./morpho.module.css";
-
-const CHANNEL_SUBTITLES: Record<string, string> = {
-  丝瓜歌锅里: "VOCAL ARCHIVE // 直播歌切与翻唱合集",
-  丝瓜切片煮: "HIGHLIGHT CLIPS // 高浓度直播现场切片",
-  蝶梦聆境: "MIDNIGHT RADIO // 晚间电台与听书入眠",
-};
 
 export function MorphoLiveDeck({
   liveStatus,
@@ -28,10 +22,13 @@ export function MorphoLiveDeck({
   onOpenMail: () => void;
   onOpenGacha: () => void;
 }) {
+  const dLive = DEFAULT_SITE_CONFIG.live;
+  const dMail = DEFAULT_SITE_CONFIG.mail;
   const cfg = config?.live || {};
   const mailCfg = config?.mail || {};
-  const links: LinkItem[] = cfg.links || [];
-  const roomId = cfg.roomId || "1900561793";
+  const links: LiveLink[] = Array.isArray(cfg.links) ? cfg.links : dLive.links;
+  const rules: string[] = Array.isArray(cfg.rules) ? cfg.rules : dLive.rules;
+  const roomId = cfg.roomId || dLive.roomId;
 
   return (
     <section id="live-section" className={`${styles.section} ${styles.liveSection}`}>
@@ -41,20 +38,24 @@ export function MorphoLiveDeck({
         <div>
           <div className={styles.sectionMeta}>
             <Cross />
-            <span>ACT 03 // BROADCAST SIGNAL &amp; CHANNELS</span>
+            <span>{cfg.sectionMeta || dLive.sectionMeta}</span>
           </div>
           <h2 className={styles.monumentTitle}>
-            <FlickerText>LIVE_</FlickerText>
+            <FlickerText>{cfg.titlePrefix || dLive.titlePrefix}</FlickerText>
             <span className={styles.monumentAccent}>
-              <FlickerText delay={0.12}>SIGNAL</FlickerText>
+              <FlickerText delay={0.12}>{cfg.titleSuffix || dLive.titleSuffix}</FlickerText>
             </span>
           </h2>
         </div>
 
         <div className={styles.sectionSideBadge}>
-          <div>BILIBILI ROOM // {roomId}</div>
+          <div>
+            {cfg.sideRoomPrefix || dLive.sideRoomPrefix} {roomId}
+          </div>
           <div style={{ color: "var(--signal)", marginTop: 4 }}>
-            {liveStatus ? "SIGNAL LOCKED · ON AIR" : "STANDBY · AWAITING BROADCAST"}
+            {liveStatus
+              ? cfg.sideOnlineStatus || dLive.sideOnlineStatus
+              : cfg.sideStandbyStatus || dLive.sideStandbyStatus}
           </div>
         </div>
       </div>
@@ -70,11 +71,15 @@ export function MorphoLiveDeck({
             <div className={styles.slabKicker}>
               <Cross />
               <Radio size={14} />
-              <span>{liveStatus ? "TRANSMISSION ACTIVE" : "TRANSMITTER STANDBY"}</span>
+              <span>
+                {liveStatus
+                  ? cfg.transmitterActiveText || dLive.transmitterActiveText
+                  : cfg.transmitterStandbyText || dLive.transmitterStandbyText}
+              </span>
             </div>
 
             <h3 className={styles.liveBigTitle}>
-              <span>{cfg.title || "直播状态"}</span>
+              <span>{cfg.title || dLive.title}</span>
               <span
                 className={`${styles.beaconDot} ${liveStatus ? styles.beaconDotLive : ""}`}
                 style={{ width: 14, height: 14 }}
@@ -82,7 +87,8 @@ export function MorphoLiveDeck({
             </h3>
 
             <p className={styles.liveRoomMeta}>
-              {cfg.roomPrefix || "Room:"} {roomId} {"//"} BILIBILI LIVE
+              {cfg.roomPrefix || dLive.roomPrefix} {roomId} {"//"}{" "}
+              {cfg.roomPlatformTag || dLive.roomPlatformTag}
             </p>
 
             <div className={styles.waveform} aria-hidden="true">
@@ -104,7 +110,11 @@ export function MorphoLiveDeck({
               rel="noreferrer"
               className={styles.liveEnterBtn}
             >
-              <span>{liveStatus ? cfg.liveNowText || "LIVE NOW" : cfg.offlineText || "OFFLINE"}</span>
+              <span>
+                {liveStatus
+                  ? cfg.liveNowText || dLive.liveNowText
+                  : cfg.offlineText || dLive.offlineText}
+              </span>
               <ArrowUpRight size={18} />
             </a>
           </div>
@@ -115,26 +125,27 @@ export function MorphoLiveDeck({
           <div>
             <h3 className={styles.scheduleHeading}>
               <Calendar size={15} />
-              <span>{cfg.scheduleTitle || "直播时间"}</span>
+              <span>{cfg.scheduleTitle || dLive.scheduleTitle}</span>
             </h3>
             <div className={styles.scheduleRow}>
-              {cfg.schedule?.morning || "早场: 10:00 - 13:00"}
+              {cfg.schedule?.morning || dLive.schedule.morning}
             </div>
             <div className={styles.scheduleRow}>
-              {cfg.schedule?.evening || "晚场: 17:00 - 20:00"}
+              {cfg.schedule?.evening || dLive.schedule.evening}
             </div>
             <span className={styles.offDayBadge}>
-              OFF // {cfg.schedule?.off || "周一休"}
+              {cfg.offDayPrefix || dLive.offDayPrefix}{" "}
+              {cfg.schedule?.off || dLive.schedule.off}
             </span>
           </div>
 
           <div>
             <h3 className={styles.scheduleHeading}>
               <Info size={15} />
-              <span>{cfg.rulesTitle || "点歌规则"}</span>
+              <span>{cfg.rulesTitle || dLive.rulesTitle}</span>
             </h3>
             <ul className={styles.rulesList}>
-              {(cfg.rules || ["优先点歌单内的歌曲"]).map((rule, idx) => (
+              {rules.map((rule, idx) => (
                 <li key={`${rule}-${idx}`}>
                   <Cross />
                   <span>{rule}</span>
@@ -148,45 +159,65 @@ export function MorphoLiveDeck({
         <div className={styles.slabChannelsRow}>
           <FlickerReveal className={styles.channelsBlock} delay={0.16}>
             <div className={styles.channelsBlockHeader}>
-              <span>CURATED CHANNELS // B站官方合集</span>
-              <span>{String(links.length).padStart(2, "0")} SERIES</span>
+              <span className={styles.channelsHeaderLabel}>
+                <span>{cfg.channelsHeaderEn || dLive.channelsHeaderEn}</span>
+                <span className={styles.channelsHeaderSep} aria-hidden="true">{"//"}</span>
+                <span>{cfg.channelsHeaderCn || dLive.channelsHeaderCn}</span>
+              </span>
+              <span className={styles.channelsHeaderCount}>
+                {String(links.length).padStart(2, "0")}{" "}
+                {cfg.channelsCountUnit || dLive.channelsCountUnit}
+              </span>
             </div>
 
-            {links.map((item, idx) => (
-              <a
-                key={`${item.title}-${idx}`}
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                className={styles.channelStrip}
-              >
-                <div className={styles.channelStripInner}>
-                  <span className={styles.channelIndex}>
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <div className={styles.channelName}>{item.title}</div>
-                    <div
-                      style={{
-                        fontFamily: "'JetBrains Mono', monospace",
-                        fontSize: 11,
-                        opacity: 0.72,
-                        marginTop: 4,
-                      }}
-                    >
-                      {CHANNEL_SUBTITLES[item.title] || "BILIBILI OFFICIAL SEASON"}
+            {links.map((item, idx) => {
+              const subTag = (item.subtitleTag ?? "").trim();
+              const subCn = (item.subtitleCn ?? "").trim();
+              return (
+                <a
+                  key={`${item.title}-${idx}`}
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.channelStrip}
+                >
+                  <div className={styles.channelStripInner}>
+                    <span className={styles.channelIndex}>
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <div className={styles.channelTextCol}>
+                      <div className={styles.channelName}>{item.title}</div>
+                      <div className={styles.channelSub}>
+                        {subTag && subCn ? (
+                          <>
+                            <span className={styles.channelSubTag}>{subTag}</span>
+                            <span aria-hidden="true" className={styles.channelSubSep}>{"//"}</span>
+                            <span className={styles.channelSubCn}>{subCn}</span>
+                          </>
+                        ) : subTag ? (
+                          <span className={styles.channelSubTag}>{subTag}</span>
+                        ) : subCn ? (
+                          <span className={styles.channelSubCn}>{subCn}</span>
+                        ) : (
+                          <span className={styles.channelSubTag}>
+                            {cfg.channelFallbackSub || dLive.channelFallbackSub}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-                <span className={styles.channelArrow}>OPEN ↗</span>
-              </a>
-            ))}
+                  <span className={styles.channelArrow}>
+                    {cfg.channelOpenLabel || dLive.channelOpenLabel}
+                  </span>
+                </a>
+              );
+            })}
           </FlickerReveal>
 
           <FlickerReveal className={styles.systemsBay} delay={0.2}>
             <div className={styles.slabKicker} style={{ marginBottom: 4 }}>
               <Cross />
-              <span>INTERACTIVE MODULES // 站内互动终端</span>
+              <span>{cfg.systemsHeader || dLive.systemsHeader}</span>
             </div>
 
             <div className={styles.systemsGrid}>
@@ -197,10 +228,10 @@ export function MorphoLiveDeck({
               >
                 <div>
                   <span className={styles.systemTriggerTitle}>
-                    {cfg.gamePortalText || "小游戏传送门"}
+                    {cfg.gamePortalText || dLive.gamePortalText}
                   </span>
                   <span className={styles.systemTriggerDesc}>
-                    名字大乱斗 V4 · 欲望大奖赛 DGP 模拟器
+                    {cfg.gamePortalDesc || dLive.gamePortalDesc}
                   </span>
                 </div>
                 <span className={styles.systemTriggerTag}>
@@ -216,12 +247,13 @@ export function MorphoLiveDeck({
               >
                 <div>
                   <span className={styles.systemTriggerTitle}>
-                    {mailCfg.entryLabel || "发信箱"} // MAIL_BOX
+                    {mailCfg.entryLabel || dMail.entryLabel} {"//"}{" "}
+                    {cfg.mailCardTag || dLive.mailCardTag}
                   </span>
                   <span className={styles.systemTriggerDesc}>
                     {mailEnabled
-                      ? mailCfg.entryHint || "匿名投信给 Uli"
-                      : mailCfg.entryHintDisabled || "发信箱暂时关闭"}
+                      ? mailCfg.entryHint || dMail.entryHint
+                      : mailCfg.entryHintDisabled || dMail.entryHintDisabled}
                   </span>
                 </div>
                 <span className={styles.systemTriggerTag}>
@@ -236,10 +268,10 @@ export function MorphoLiveDeck({
               >
                 <div>
                   <span className={styles.systemTriggerTitle}>
-                    表情包扭蛋机 // GACHA
+                    {cfg.gachaCardTitle || dLive.gachaCardTitle}
                   </span>
                   <span className={styles.systemTriggerDesc}>
-                    领币抽卡 · 库存收藏 · 兑换码系统
+                    {cfg.gachaCardDesc || dLive.gachaCardDesc}
                   </span>
                 </div>
                 <span className={styles.systemTriggerTag}>

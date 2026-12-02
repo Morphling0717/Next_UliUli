@@ -1,19 +1,63 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Copy, Search, Shuffle } from "lucide-react";
-import type { SiteConfig } from "@/app/admin/types";
-import type { SongCategory, SongItem } from "@/components/SongSystem";
+import type { SiteConfig, SongCategory } from "@/app/admin/types";
+import type { SongItem } from "@/components/SongSystem";
+import { DEFAULT_SITE_CONFIG } from "@/lib/site-config";
 import { Cross, FlickerReveal, FlickerText, PartsLine } from "./MorphoPrimitives";
 import styles from "./morpho.module.css";
 
-const DEFAULT_SONG_CATEGORIES: SongCategory[] = [
-  { id: "all", label: "ALL" },
-  { id: "gufeng", label: "ANCIENT" },
-  { id: "liuxing", label: "POP" },
-  { id: "yingyu", label: "ENGLISH" },
-  { id: "riyu", label: "JAPANESE" },
-];
+const SongRowItem = memo(function SongRowItem({
+  song,
+  idx,
+  isCopied,
+  secretTag,
+  copiedTag,
+  copyTag,
+  onSelect,
+  onCopy,
+}: {
+  song: SongItem;
+  idx: number;
+  isCopied: boolean;
+  secretTag: string;
+  copiedTag: string;
+  copyTag: string;
+  onSelect: (song: SongItem) => void;
+  onCopy: (song: SongItem) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onMouseEnter={() => onSelect(song)}
+      onClick={() => onCopy(song)}
+      className={`${styles.songRow} ${song.isHidden ? styles.songRowSecret : ""}`}
+    >
+      <span className={styles.songRowIdx}>{String(idx + 1).padStart(3, "0")}</span>
+      <span className={styles.songRowInfo}>
+        <span className={styles.songRowTitle}>
+          <span className={styles.songRowNameText}>{song.name}</span>
+          {song.isHidden ? <span className={styles.secretChip}>{secretTag}</span> : null}
+        </span>
+        <span className={styles.songRowArtist}>{song.artist}</span>
+      </span>
+      <span className={styles.songRowAction}>
+        {isCopied ? (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+            <Check size={13} />
+            {copiedTag}
+          </span>
+        ) : (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+            <Copy size={13} />
+            {copyTag}
+          </span>
+        )}
+      </span>
+    </button>
+  );
+});
 
 export function MorphoSongDeck({
   onUnlockHidden,
@@ -31,27 +75,40 @@ export function MorphoSongDeck({
   hiddenSongs?: SongItem[];
 }) {
   const uiConfig = useMemo(() => {
+    const dSong = DEFAULT_SITE_CONFIG.song_ui;
     const configured = config?.song_ui?.categories;
     return {
-      titlePrefix: config?.song_ui?.titlePrefix || "SONG",
-      titleSuffix: config?.song_ui?.titleSuffix || "_DATABASE",
-      serverText: config?.song_ui?.serverText || "SERVER:",
-      serverOnline: config?.song_ui?.serverOnline || "ONLINE",
-      serverOffline: config?.song_ui?.serverOffline || "OFFLINE",
-      pityText: config?.song_ui?.pityText || "PITY:",
-      searchPlaceholder: config?.song_ui?.searchPlaceholder || "SEARCH TRACK OR ARTIST...",
-      randomizeBtn: config?.song_ui?.randomizeBtn || "RANDOMIZE",
-      syncingBtn: config?.song_ui?.syncingBtn || "SYNC...",
-      copiedPrefix: config?.song_ui?.copiedPrefix || "COPIED:",
-      copyCommandPrefix: config?.song_ui?.copyCommandPrefix || "点歌",
-      emptyText: config?.song_ui?.emptyText || "/// DATA NOT FOUND ///",
-      secretTag: config?.song_ui?.secretTag || "SECRET",
-      copiedTag: config?.song_ui?.copiedTag || "COPIED",
-      categories: configured?.length ? configured : DEFAULT_SONG_CATEGORIES,
+      sectionMeta: config?.song_ui?.sectionMeta || dSong.sectionMeta,
+      titlePrefix: config?.song_ui?.titlePrefix || dSong.titlePrefix,
+      titleSuffix: config?.song_ui?.titleSuffix || dSong.titleSuffix,
+      tracksIndexedUnit: config?.song_ui?.tracksIndexedUnit || dSong.tracksIndexedUnit,
+      sideHintText: config?.song_ui?.sideHintText || dSong.sideHintText,
+      discCoreLabel: config?.song_ui?.discCoreLabel || dSong.discCoreLabel,
+      previewDefaultLabel: config?.song_ui?.previewDefaultLabel || dSong.previewDefaultLabel,
+      previewHiddenLabel: config?.song_ui?.previewHiddenLabel || dSong.previewHiddenLabel,
+      previewEmptyTitle: config?.song_ui?.previewEmptyTitle || dSong.previewEmptyTitle,
+      previewDefaultArtist: config?.song_ui?.previewDefaultArtist || dSong.previewDefaultArtist,
+      previewEmptyDesc: config?.song_ui?.previewEmptyDesc || dSong.previewEmptyDesc,
+      serverText: config?.song_ui?.serverText || dSong.serverText,
+      serverOnline: config?.song_ui?.serverOnline || dSong.serverOnline,
+      serverOffline: config?.song_ui?.serverOffline || dSong.serverOffline,
+      pityText: config?.song_ui?.pityText || dSong.pityText,
+      searchPlaceholder: config?.song_ui?.searchPlaceholder || dSong.searchPlaceholder,
+      randomizeBtn: config?.song_ui?.randomizeBtn || dSong.randomizeBtn,
+      syncingBtn: config?.song_ui?.syncingBtn || dSong.syncingBtn,
+      copiedPrefix: config?.song_ui?.copiedPrefix || dSong.copiedPrefix,
+      copyCommandPrefix: config?.song_ui?.copyCommandPrefix || dSong.copyCommandPrefix,
+      emptyText: config?.song_ui?.emptyText || dSong.emptyText,
+      secretTag: config?.song_ui?.secretTag || dSong.secretTag,
+      copiedTag: config?.song_ui?.copiedTag || dSong.copiedTag,
+      copyTag: config?.song_ui?.copyTag || dSong.copyTag,
+      hiddenCategoryLabel: config?.song_ui?.hiddenCategoryLabel || dSong.hiddenCategoryLabel,
+      hiddenArtistLabel: config?.song_ui?.hiddenArtistLabel || dSong.hiddenArtistLabel,
+      categories: configured?.length ? configured : dSong.categories,
     };
   }, [config?.song_ui]);
 
-  const pityThreshold = config?.gacha?.pityThreshold || 8000;
+  const pityThreshold = config?.gacha?.pityThreshold || DEFAULT_SITE_CONFIG.gacha.pityThreshold;
 
   const [activeTab, setActiveTab] = useState<string>(uiConfig.categories[0]?.id || "all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -66,23 +123,23 @@ export function MorphoSongDeck({
   const categories = useMemo(() => {
     const cats: SongCategory[] = [...uiConfig.categories];
     if (isUnlocked && !cats.find((c) => c.id === "hidden")) {
-      cats.push({ id: "hidden", label: "CLASSIFIED" });
+      cats.push({ id: "hidden", label: uiConfig.hiddenCategoryLabel });
     }
     return cats;
-  }, [uiConfig.categories, isUnlocked]);
+  }, [uiConfig.categories, uiConfig.hiddenCategoryLabel, isUnlocked]);
 
   const songData = useMemo(() => {
     if (isUnlocked) {
       const formattedHidden: SongItem[] = hiddenSongsRaw.map((s) => ({
         name: s.name,
-        artist: s.artist || "UNKNOWN_ENTITY",
+        artist: s.artist || uiConfig.hiddenArtistLabel,
         category: "hidden",
         isHidden: true,
       }));
       return [...baseSongs, ...formattedHidden];
     }
     return baseSongs;
-  }, [baseSongs, hiddenSongsRaw, isUnlocked]);
+  }, [baseSongs, hiddenSongsRaw, isUnlocked, uiConfig.hiddenArtistLabel]);
 
   const [selectedSong, setSelectedSong] = useState<SongItem | null>(null);
 
@@ -95,9 +152,9 @@ export function MorphoSongDeck({
       })
       .catch(() => {
         setIsOnline(false);
-        setPityCount("OFFLINE");
+        setPityCount(uiConfig.serverOffline);
       });
-  }, []);
+  }, [uiConfig.serverOffline]);
 
   const filteredSongs = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -113,31 +170,37 @@ export function MorphoSongDeck({
 
   const activePreview = selectedSong || filteredSongs[0] || songData[0] || null;
 
-  const buildCommand = (song: SongItem) => {
-    const prefix = uiConfig.copyCommandPrefix;
-    return song.isHidden && song.artist === "UNKNOWN_ENTITY"
-      ? `${prefix} ${song.name}`
-      : `${prefix} ${song.name}${song.artist ? ` ${song.artist}` : ""}`;
-  };
+  const buildCommand = useCallback(
+    (song: SongItem) => {
+      const prefix = uiConfig.copyCommandPrefix;
+      return song.isHidden && song.artist === uiConfig.hiddenArtistLabel
+        ? `${prefix} ${song.name}`
+        : `${prefix} ${song.name}${song.artist ? ` ${song.artist}` : ""}`;
+    },
+    [uiConfig.copyCommandPrefix, uiConfig.hiddenArtistLabel],
+  );
 
-  const handleCopy = (song: SongItem) => {
-    const text = buildCommand(song);
-    setSelectedSong(song);
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard
-        .writeText(text)
-        .then(() => {
-          setCopiedSong(song.name);
-          addNotification(`${uiConfig.copiedPrefix} ${song.name}`);
-          window.setTimeout(() => setCopiedSong(null), 2000);
-        })
-        .catch(() => {
-          addNotification(text);
-        });
-    } else {
-      addNotification(text);
-    }
-  };
+  const handleCopy = useCallback(
+    (song: SongItem) => {
+      const text = buildCommand(song);
+      setSelectedSong(song);
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => {
+            setCopiedSong(song.name);
+            addNotification(`${uiConfig.copiedPrefix} ${song.name}`);
+            window.setTimeout(() => setCopiedSong(null), 2000);
+          })
+          .catch(() => {
+            addNotification(text);
+          });
+      } else {
+        addNotification(text);
+      }
+    },
+    [addNotification, buildCommand, uiConfig.copiedPrefix],
+  );
 
   const handleRandom = async () => {
     const pool = filteredSongs.length > 0 ? filteredSongs : songData;
@@ -179,7 +242,7 @@ export function MorphoSongDeck({
         <div>
           <div className={styles.sectionMeta}>
             <Cross />
-            <span>ACT 04 // INTERACTIVE IDOL SETLIST TERMINAL</span>
+            <span>{uiConfig.sectionMeta}</span>
           </div>
           <h2 className={styles.monumentTitle}>
             <FlickerText>{uiConfig.titlePrefix}</FlickerText>
@@ -190,9 +253,11 @@ export function MorphoSongDeck({
         </div>
 
         <div className={styles.sectionSideBadge}>
-          <div>{songData.length} TRACKS INDEXED</div>
+          <div>
+            {songData.length} {uiConfig.tracksIndexedUnit}
+          </div>
           <div style={{ color: "var(--signal)", marginTop: 4 }}>
-            CLICK ANY TRACK TO COPY CHAT COMMAND
+            {uiConfig.sideHintText}
           </div>
         </div>
       </div>
@@ -203,23 +268,23 @@ export function MorphoSongDeck({
           <div className={styles.vinylStage}>
             <div className={styles.holoDisc} aria-hidden="true">
               <div className={styles.holoDiscInner}>
-                <div className={styles.holoDiscCore}>ULI</div>
+                <div className={styles.holoDiscCore}>{uiConfig.discCoreLabel}</div>
               </div>
             </div>
 
             <div className={styles.previewTrackBox}>
               <div className={styles.previewLabel}>
                 {activePreview?.isHidden
-                  ? "CLASSIFIED // HIDDEN TRACK"
-                  : "NOW TARGETING // SETLIST DECK"}
+                  ? uiConfig.previewHiddenLabel
+                  : uiConfig.previewDefaultLabel}
               </div>
               <h3 className={styles.previewTitle}>
-                {activePreview ? activePreview.name : "等待载入曲库"}
+                {activePreview ? activePreview.name : uiConfig.previewEmptyTitle}
               </h3>
               <p className={styles.previewArtist}>
                 {activePreview
-                  ? activePreview.artist || "SIGUA ULI ARCHIVE"
-                  : "请在后台添加歌曲或等待同步"}
+                  ? activePreview.artist || uiConfig.previewDefaultArtist
+                  : uiConfig.previewEmptyDesc}
               </p>
               {activePreview ? (
                 <button
@@ -332,37 +397,17 @@ export function MorphoSongDeck({
               <div className={styles.songEmpty}>{uiConfig.emptyText}</div>
             ) : (
               filteredSongs.map((song, idx) => (
-                <button
+                <SongRowItem
                   key={`${song.name}-${song.artist}-${idx}`}
-                  type="button"
-                  onMouseEnter={() => setSelectedSong(song)}
-                  onClick={() => handleCopy(song)}
-                  className={`${styles.songRow} ${song.isHidden ? styles.songRowSecret : ""}`}
-                >
-                  <span className={styles.songRowIdx}>
-                    {String(idx + 1).padStart(3, "0")}
-                  </span>
-                  <span className={styles.songRowTitle}>
-                    <span>{song.name}</span>
-                    {song.isHidden ? (
-                      <span className={styles.secretChip}>{uiConfig.secretTag}</span>
-                    ) : null}
-                  </span>
-                  <span className={styles.songRowArtist}>{song.artist}</span>
-                  <span className={styles.songRowAction}>
-                    {copiedSong === song.name ? (
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                        <Check size={13} />
-                        {uiConfig.copiedTag}
-                      </span>
-                    ) : (
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                        <Copy size={13} />
-                        COPY
-                      </span>
-                    )}
-                  </span>
-                </button>
+                  song={song}
+                  idx={idx}
+                  isCopied={copiedSong === song.name}
+                  secretTag={uiConfig.secretTag}
+                  copiedTag={uiConfig.copiedTag}
+                  copyTag={uiConfig.copyTag}
+                  onSelect={setSelectedSong}
+                  onCopy={handleCopy}
+                />
               ))
             )}
           </div>
