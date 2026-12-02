@@ -1,0 +1,2870 @@
+/* ==========================================================================
+   PROJECT BLUE MORPHO // STAGE 02 — Futuristic Virtual Idol Editorial System
+   Zero generic SaaS cards. Built on razor 4-column architectural hairlines,
+   obsidian void, bioluminescent morpho cyan, electric cobalt, and cold ice.
+   ========================================================================== */
+
+.stage {
+  --void: #04060c;
+  --void-2: #080d1a;
+  --void-3: #0e1629;
+  --signal: #2de2e6;
+  --signal-dim: rgba(45, 226, 230, 0.16);
+  --signal-line: rgba(45, 226, 230, 0.22);
+  --cobalt: #0c52ff;
+  --cobalt-bright: #246bff;
+  --violet: #7c5cff;
+  --ice: #e8f4fa;
+  --ice-muted: #b5cedb;
+  --ink: #04060c;
+  --text: #eef6fc;
+  --muted: #8b9bb4;
+  --hairline: rgba(146, 219, 255, 0.13);
+  --hairline-strong: rgba(45, 226, 230, 0.34);
+  --prism: linear-gradient(125deg, #2de2e6 0%, #1b68ff 46%, #8b5cf6 80%, #6cf9ff 100%);
+  --gutter: clamp(16px, 2.4vw, 36px);
+  --ease-shutter: cubic-bezier(0.27, 0.76, 0, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  min-height: 100svh;
+  background: var(--void);
+  color: var(--text);
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+.stage[data-overdrive="true"] {
+  --signal: #e879f9;
+  --signal-dim: rgba(232, 121, 249, 0.18);
+  --signal-line: rgba(232, 121, 249, 0.34);
+  --cobalt: #6d28d9;
+  --cobalt-bright: #9333ea;
+  --hairline: rgba(232, 121, 249, 0.16);
+  --hairline-strong: rgba(232, 121, 249, 0.48);
+  --prism: linear-gradient(125deg, #e879f9 0%, #2de2e6 50%, #7c3aed 100%);
+}
+
+.stage,
+.stage * {
+  box-sizing: border-box;
+}
+
+.stage button,
+.stage input {
+  font-family: inherit;
+}
+
+.stage a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Keyframes */
+@keyframes marqueeSlide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes flickerDust {
+  0%,
+  88%,
+  100% {
+    opacity: 0.24;
+  }
+  90%,
+  95% {
+    opacity: 0.06;
+  }
+  92%,
+  97% {
+    opacity: 0.34;
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseWave {
+  0%,
+  100% {
+    transform: scaleY(0.24);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes scanBeam {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(400%);
+  }
+}
+
+@keyframes prismShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* ==========================================================================
+   Persistent 4-Column Architectural Hairline Grid & Crosshairs
+   ========================================================================== */
+.partsLine {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--gutter) 1fr 1fr 1fr 1fr var(--gutter);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.partsLine span {
+  display: block;
+  height: 100%;
+  border-right: 1px solid var(--hairline);
+}
+
+.partsLineBright span {
+  border-right-color: rgba(232, 244, 250, 0.14);
+}
+
+.cross {
+  position: relative;
+  display: inline-block;
+  width: 9px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.cross span:first-child {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 11px;
+  transform: translateX(-50%);
+  background: currentColor;
+}
+
+.cross span:last-child {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 9px;
+  height: 1px;
+  transform: translateY(-50%);
+  background: currentColor;
+}
+
+.flickerText {
+  display: inline-flex;
+  flex-wrap: wrap;
+  line-height: 0.96;
+}
+
+.flickerText > span {
+  display: inline-block;
+}
+
+/* Ambient Three/Canvas Layer */
+.ambientCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Fixed Corner Chrome: Top-Left Beacon + Top-Right MENU Shutter + 5-Slat Curtain
+   ========================================================================== */
+.cornerBeacon {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  align-items: stretch;
+  background: rgba(4, 6, 12, 0.86);
+  backdrop-filter: blur(12px);
+  border-right: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong);
+  transition: transform 0.35s var(--ease-shutter);
+}
+
+.cornerBeaconShifted {
+  top: 42px;
+}
+
+.beaconBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-right: 1px solid var(--hairline);
+  transition: background 0.25s ease;
+}
+
+.beaconBrand:hover {
+  background: rgba(45, 226, 230, 0.08);
+}
+
+.beaconGlyph {
+  width: 24px;
+  height: 24px;
+  color: var(--signal);
+  flex-shrink: 0;
+}
+
+.beaconText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.beaconTitle {
+  font-family: "Syncopate", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--text);
+  line-height: 1;
+}
+
+.beaconSub {
+  font-family: "JetBrains Mono", "Orbitron", monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--signal);
+  line-height: 1;
+}
+
+.beaconLiveLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.beaconLiveLink:hover {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+.beaconLiveLink[data-live="true"] {
+  color: var(--signal);
+}
+
+.beaconLiveLink[data-live="true"]:hover {
+  color: var(--ink);
+}
+
+.beaconDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #52627a;
+}
+
+.beaconDotLive {
+  background: #34f5c5;
+  box-shadow: 0 0 12px #34f5c5;
+}
+
+/* Fixed Top-Right MENU Square Shutter (Next_NewUli Signature Reimagined) */
+.menuTriggerWrap {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 104px;
+  height: 104px;
+  background: var(--cobalt);
+  border-left: 1px solid var(--signal);
+  border-bottom: 1px solid var(--signal);
+  box-shadow: 0 0 0 1px rgba(4, 6, 12, 0.9), 0 12px 32px rgba(4, 6, 12, 0.65);
+  overflow: hidden;
+  z-index: 90;
+  transition: transform 0.4s var(--ease-shutter);
+}
+
+.menuTriggerShifted {
+  top: 42px;
+}
+
+.menuTriggerHidden {
+  transform: translateY(-120%);
+}
+
+.menuTriggerWrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.4s var(--ease-shutter);
+}
+
+.menuTriggerWrap:hover::before {
+  transform: scaleY(1);
+}
+
+.menuTriggerBtn {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ice);
+  font-family: "Orbitron", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.35s var(--ease-shutter);
+}
+
+.menuTriggerBtn::before,
+.menuTriggerBtn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: 10px;
+  background: var(--signal);
+  transform: translateX(-50%);
+  transition: background 0.35s var(--ease-shutter), transform 0.35s var(--ease-shutter);
+}
+
+.menuTriggerBtn::before {
+  top: 22px;
+}
+
+.menuTriggerBtn::after {
+  bottom: 22px;
+}
+
+.menuTriggerWrap:hover .menuTriggerBtn {
+  color: var(--ink);
+}
+
+.menuTriggerWrap:hover .menuTriggerBtn::before {
+  background: var(--ink);
+  transform: translate(-50%, 5px);
+}
+
+.menuTriggerWrap:hover .menuTriggerBtn::after {
+  background: var(--ink);
+  transform: translate(-50%, -5px);
+}
+
+/* 5-Slat Venetian-Blind Menu Curtain Overlay */
+.menuOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+}
+
+.menuScrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 4, 10, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.menuSlats {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(56vw, 760px);
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  pointer-events: none;
+}
+
+.menuSlatsCobalt {
+  z-index: 1;
+}
+
+.menuSlatsCobalt span {
+  display: block;
+  background: var(--cobalt);
+  outline: 1px solid var(--cobalt);
+  transform-origin: top center;
+}
+
+.menuSlatsVoid {
+  z-index: 2;
+}
+
+.menuSlatsVoid span {
+  display: block;
+  background: var(--void-2);
+  border-right: 1px solid var(--hairline);
+  transform-origin: top center;
+}
+
+.menuContents {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(56vw, 760px);
+  z-index: 3;
+  overflow-y: auto;
+  padding: 0 var(--gutter) 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 1px solid var(--hairline-strong);
+}
+
+.menuCloseBtn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 104px;
+  height: 104px;
+  border: 0;
+  border-left: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong);
+  background: var(--void);
+  color: var(--signal);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.menuCloseBtn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.35s var(--ease-shutter);
+}
+
+.menuCloseBtn:hover::before {
+  transform: scaleY(1);
+}
+
+.menuCloseInner {
+  position: relative;
+  z-index: 1;
+  font-family: "Orbitron", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  transition: color 0.3s ease;
+}
+
+.menuCloseBtn:hover .menuCloseInner {
+  color: var(--ink);
+}
+
+.menuTopHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 38px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--signal);
+}
+
+.menuNavList {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+}
+
+.menuNavItem {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.menuNavLink {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 8px;
+  transition: padding-left 0.25s var(--ease-glide), color 0.2s ease, background 0.25s ease;
+}
+
+.menuNavLink:hover {
+  padding-left: 18px;
+  background: rgba(45, 226, 230, 0.08);
+  color: var(--signal);
+}
+
+.menuNavIdx {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--signal);
+}
+
+.menuNavLabel {
+  flex: 1;
+  font-family: "Syncopate", "Noto Sans SC", sans-serif;
+  font-size: clamp(20px, 2.3vw, 32px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.menuNavCn {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.menuActionStrip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--hairline-strong);
+  border: 1px solid var(--hairline-strong);
+  margin-top: 28px;
+}
+
+.menuActionBtn {
+  border: 0;
+  background: var(--void);
+  color: var(--text);
+  padding: 16px 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.menuActionBtn:hover {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+.menuActionBtn small {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  opacity: 0.72;
+}
+
+.menuActionBtn strong {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.menuMetaRow {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.menuRouteLinks {
+  display: flex;
+  gap: 16px;
+}
+
+.menuRouteLinks a:hover {
+  color: var(--signal);
+}
+
+/* ==========================================================================
+   Fixed Bottom-Right Compact Angular Console Dock (Mail / Gacha / Arcade)
+   ========================================================================== */
+.consoleDock {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.dockToggle {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 1px solid var(--signal);
+  background: rgba(4, 6, 12, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(4, 6, 12, 0.72);
+  color: var(--signal);
+  font-family: "Orbitron", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.dockToggle:hover {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+.dockPanel {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--signal);
+  border-bottom: 0;
+  background: rgba(4, 6, 12, 0.96);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 36px rgba(4, 6, 12, 0.78);
+  min-width: 228px;
+}
+
+.dockItem {
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text);
+  padding: 13px 16px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background 0.2s ease, color 0.2s ease, padding-left 0.2s ease;
+}
+
+.dockItem:hover:not(:disabled) {
+  background: var(--signal);
+  color: var(--ink);
+  padding-left: 22px;
+}
+
+.dockItem:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dockItemMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dockItemTitle {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.dockItemHint {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   ACT 01: FULL-BLEED IDOL HERO STAGE
+   ========================================================================== */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 680px;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--void);
+}
+
+.heroBg {
+  position: absolute;
+  inset: -4vh -2vw;
+  z-index: 1;
+}
+
+.heroBgImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 38% 18%;
+  filter: contrast(1.06) saturate(1.08);
+}
+
+.heroBgScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 33% 26%, rgba(45, 226, 230, 0.04) 0%, rgba(4, 6, 12, 0.32) 48%, rgba(4, 6, 12, 0.88) 88%),
+    linear-gradient(180deg, rgba(4, 6, 12, 0.42) 0%, rgba(4, 6, 12, 0.08) 34%, rgba(4, 6, 12, 0.62) 72%, rgba(4, 6, 12, 0.96) 100%);
+}
+
+.heroDust {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image:
+    radial-gradient(rgba(45, 226, 230, 0.45) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+  background-size: 27px 31px, 43px 39px;
+  mix-blend-mode: screen;
+  animation: flickerDust 3.4s steps(1) infinite;
+}
+
+.heroGhostWord {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+  font-family: "Syncopate", sans-serif;
+  font-size: clamp(72px, 16vw, 240px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(45, 226, 230, 0.14);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.heroSideLeft {
+  position: absolute;
+  top: 46%;
+  left: var(--gutter);
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: rgba(232, 244, 250, 0.82);
+}
+
+.heroSideRight {
+  position: absolute;
+  top: 132px;
+  right: var(--gutter);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  color: var(--signal);
+}
+
+.heroStageCenter {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  padding: 0 var(--gutter) 96px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: end;
+  gap: 32px;
+}
+
+.heroLockup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.heroCrestRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--signal);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+}
+
+.heroCrestIcon {
+  width: 54px;
+  height: 30px;
+  color: var(--signal);
+  filter: drop-shadow(0 0 12px rgba(45, 226, 230, 0.55));
+}
+
+.heroHeadline {
+  margin: 0;
+  font-size: clamp(28px, 3.65vw, 56px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: #ffffff;
+  text-shadow: 0 8px 36px rgba(4, 6, 12, 0.85);
+}
+
+.heroCalligraphy {
+  margin: 0;
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: clamp(24px, 3vw, 44px);
+  color: var(--signal);
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 24px rgba(45, 226, 230, 0.45);
+}
+
+.heroRightTelemetry {
+  justify-self: end;
+  width: min(100%, 420px);
+  border: 1px solid var(--hairline-strong);
+  background: rgba(4, 6, 12, 0.78);
+  backdrop-filter: blur(14px);
+  padding: 22px 24px;
+  position: relative;
+}
+
+.heroRightTelemetry::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--prism);
+  background-size: 200% 200%;
+  animation: prismShift 6s ease infinite;
+}
+
+.heroTelemetryTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--signal);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.heroProjectName {
+  margin: 14px 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text);
+}
+
+.heroStatusLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+
+.heroStatusValue {
+  color: var(--signal);
+  font-weight: 700;
+}
+
+.heroCtaRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btnShutterPrimary,
+.btnShutterGhost {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  font-family: "Orbitron", "Noto Sans SC", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  border: 1px solid var(--signal);
+  transition: color 0.3s var(--ease-shutter);
+}
+
+.btnShutterPrimary {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+.btnShutterPrimary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ice);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 0.32s var(--ease-shutter);
+}
+
+.btnShutterPrimary:hover::before {
+  transform: scaleY(1);
+}
+
+.btnShutterGhost {
+  background: transparent;
+  color: var(--signal);
+}
+
+.btnShutterGhost::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 0.32s var(--ease-shutter);
+}
+
+.btnShutterGhost:hover::before {
+  transform: scaleY(1);
+}
+
+.btnShutterGhost:hover {
+  color: var(--ink);
+}
+
+.btnShutterPrimary > span,
+.btnShutterGhost > span {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Flush Bottom-Left Marquee (Next_NewUli Signature) */
+.heroMarquee {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 8;
+  width: min(62vw, 780px);
+  height: 58px;
+  background: var(--cobalt);
+  color: var(--ice);
+  border-top: 1px solid var(--hairline-strong);
+  border-right: 1px solid var(--hairline-strong);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.heroMarquee:hover {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+.heroMarqueeTrack {
+  display: flex;
+  white-space: nowrap;
+}
+
+.heroMarqueeGroup {
+  display: inline-flex;
+  align-items: center;
+  animation: marqueeSlide 22s linear infinite;
+}
+
+.heroMarqueeItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 22px;
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+}
+
+.heroScrollRail {
+  position: absolute;
+  right: 96px;
+  bottom: 22px;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--signal);
+}
+
+.heroScrollBar {
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--signal));
+}
+
+/* ==========================================================================
+   Shared Editorial Section Typography
+   ========================================================================== */
+.section {
+  position: relative;
+  padding: clamp(112px, 10vw, 152px) 0 clamp(84px, 8vw, 128px);
+  border-top: 1px solid var(--hairline);
+}
+
+.sectionHeader {
+  position: relative;
+  z-index: 5;
+  padding: 0 calc(var(--gutter) + 96px) 0 var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.sectionMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--signal);
+  margin-bottom: 10px;
+}
+
+.monumentTitle {
+  margin: 0;
+  font-family: "Syncopate", "Orbitron", sans-serif;
+  font-size: clamp(28px, 6.1vw, 106px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.monumentAccent {
+  color: var(--signal);
+}
+
+.sectionSideBadge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-align: right;
+  padding-bottom: 8px;
+}
+
+/* ==========================================================================
+   ACT 02: SPECIMEN // PROJECT_DATA
+   ========================================================================== */
+.specimenSection {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(12, 82, 255, 0.14), transparent 56%),
+    var(--void);
+}
+
+.specimenGrid {
+  position: relative;
+  z-index: 5;
+  margin-top: 48px;
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: stretch;
+  gap: 0;
+  border-top: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.detailCol {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--hairline);
+}
+
+.detailCard {
+  position: relative;
+  flex: 1;
+  min-height: 196px;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  padding: 0;
+  background: var(--void-2);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  display: block;
+}
+
+.detailCard:last-child {
+  border-bottom: 0;
+}
+
+.detailCardImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+  transition: transform 0.65s var(--ease-glide), opacity 0.35s ease;
+}
+
+.detailCard:hover .detailCardImg {
+  transform: scale(1.08);
+  opacity: 1;
+}
+
+.detailCardShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(4, 6, 12, 0.75) 0%, rgba(4, 6, 12, 0.12) 48%, rgba(4, 6, 12, 0.85) 100%);
+}
+
+.detailCardTop {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--signal);
+}
+
+.detailCardBottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Orbitron", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+}
+
+/* Center Holographic Chamber */
+.chamberCol {
+  position: relative;
+  min-height: 680px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px 72px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(12, 82, 255, 0.08), rgba(4, 6, 12, 0.65)),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 39px,
+      rgba(45, 226, 230, 0.05) 40px
+    );
+}
+
+.chamberHalo {
+  position: absolute;
+  width: min(460px, 76%);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1px dashed rgba(45, 226, 230, 0.28);
+  animation: spinSlow 44s linear infinite;
+  pointer-events: none;
+}
+
+.chamberHaloInner {
+  position: absolute;
+  width: min(340px, 56%);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1px solid rgba(12, 82, 255, 0.36);
+  box-shadow: 0 0 80px rgba(45, 226, 230, 0.14);
+  pointer-events: none;
+}
+
+.chamberRuler {
+  position: absolute;
+  left: 16px;
+  top: 28px;
+  bottom: 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: rgba(139, 155, 180, 0.55);
+  pointer-events: none;
+}
+
+.chamberModelBtn {
+  position: relative;
+  z-index: 4;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chamberModelImg {
+  max-height: 600px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 28px rgba(45, 226, 230, 0.32));
+  transition: transform 0.3s var(--ease-glide), filter 0.3s ease;
+}
+
+.chamberModelBtn:hover .chamberModelImg {
+  transform: scale(1.025);
+  filter: drop-shadow(0 0 40px rgba(45, 226, 230, 0.52));
+}
+
+.overrideBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  border-top: 1px solid var(--hairline-strong);
+  background: rgba(4, 6, 12, 0.92);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.overrideLabel {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--signal);
+}
+
+.overrideSegments {
+  display: flex;
+  gap: 4px;
+}
+
+.overrideSegment {
+  width: 14px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--hairline);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.overrideSegmentOn {
+  background: var(--signal);
+  border-color: var(--signal);
+  box-shadow: 0 0 10px var(--signal);
+}
+
+/* Inverted Cold-Ice Editorial Credits Slab */
+.creditsCol {
+  background: var(--ice);
+  color: var(--ink);
+  border-left: 1px solid var(--hairline-strong);
+  padding: 34px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.creditsStamp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.creditsList {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.creditGroup {
+  border-bottom: 1px solid rgba(4, 6, 12, 0.16);
+  padding-bottom: 18px;
+}
+
+.creditGroup:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.creditRole {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--cobalt);
+  margin-bottom: 10px;
+}
+
+.creditPerson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(20px, 1.8vw, 28px);
+  font-weight: 900;
+  line-height: 1.3;
+  padding: 4px 0;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+a.creditPerson:hover {
+  color: var(--cobalt);
+  transform: translateX(6px);
+}
+
+.creditsFooterNote {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(4, 6, 12, 0.72);
+  border-top: 1px solid rgba(4, 6, 12, 0.2);
+  padding-top: 14px;
+}
+
+/* Detail Lightbox */
+.lightboxOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(2, 4, 10, 0.9);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.lightboxFrame {
+  position: relative;
+  width: min(880px, 94vw);
+  border: 1px solid var(--signal);
+  background: var(--void);
+  overflow: hidden;
+}
+
+.lightboxHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--hairline-strong);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--signal);
+}
+
+.lightboxClose {
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  color: var(--text);
+  padding: 6px 12px;
+  font-family: "Orbitron", monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.lightboxClose:hover {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+.lightboxImg {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  background: #020308;
+}
+
+/* ==========================================================================
+   ACT 03: LIVE SIGNAL & ASYMMETRIC STAGGERED ARCHITECTURAL BLOCKS
+   (Direct nod to Next_NewUli's stepped diagonal Topics architecture)
+   ========================================================================== */
+.liveSection {
+  background: var(--void-2);
+}
+
+.staggeredBoard {
+  position: relative;
+  z-index: 5;
+  margin-top: 28px;
+  padding: 0 var(--gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Slab 1: Right-anchored High-Voltage Live Transmitter (spans right 2 columns) */
+.slabLive {
+  margin-left: auto;
+  width: min(100%, 54%);
+  background: var(--cobalt);
+  color: #ffffff;
+  border: 1px solid var(--hairline-strong);
+  padding: clamp(28px, 3.6vw, 48px);
+  position: relative;
+  overflow: hidden;
+}
+
+.slabLive[data-live="true"] {
+  background: linear-gradient(135deg, #0b4dff 0%, #0a7b9f 100%);
+}
+
+.slabKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--signal);
+  margin-bottom: 18px;
+}
+
+.liveBigTitle {
+  margin: 0;
+  font-size: clamp(28px, 3.6vw, 52px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.liveRoomMeta {
+  margin: 12px 0 24px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: rgba(232, 244, 250, 0.85);
+}
+
+.waveform {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 40px;
+  margin-bottom: 26px;
+}
+
+.waveBar {
+  flex: 1;
+  background: rgba(232, 244, 250, 0.28);
+  height: 100%;
+  transform-origin: bottom center;
+}
+
+.waveBarLive {
+  background: var(--signal);
+  animation: pulseWave 1.1s ease-in-out infinite;
+}
+
+.liveEnterBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 18px 22px;
+  background: var(--void);
+  color: var(--signal);
+  border: 1px solid var(--signal);
+  font-family: "Orbitron", "Noto Sans SC", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  transition: background 0.28s var(--ease-shutter), color 0.28s ease;
+}
+
+.liveEnterBtn:hover {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+/* Slab 2: Center-stepped Inverted Cold-Ice Schedule & Request Rules */
+.slabSchedule {
+  margin-left: 25%;
+  width: 50%;
+  margin-top: -1px;
+  background: var(--ice);
+  color: var(--ink);
+  border: 1px solid var(--hairline-strong);
+  padding: clamp(28px, 3.4vw, 44px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+.scheduleHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--cobalt);
+  margin: 0 0 16px;
+}
+
+.scheduleRow {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(4, 6, 12, 0.16);
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.offDayBadge {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 12px;
+  background: var(--ink);
+  color: var(--signal);
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.rulesList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rulesList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+/* Slab 3: Left-anchored Bilibili Channels + Interactive Portal Matrix */
+.slabChannelsRow {
+  margin-top: -1px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: start;
+}
+
+.channelsBlock {
+  background: var(--void);
+  border: 1px solid var(--hairline-strong);
+}
+
+.channelsBlockHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--hairline);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--signal);
+}
+
+.channelStrip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 26px;
+  border-bottom: 1px solid var(--hairline);
+  overflow: hidden;
+  transition: color 0.25s ease;
+}
+
+.channelStrip:last-child {
+  border-bottom: 0;
+}
+
+.channelStrip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.36s var(--ease-shutter);
+}
+
+.channelStrip:hover::before {
+  transform: scaleX(1);
+}
+
+.channelStrip:hover {
+  color: var(--ink);
+}
+
+.channelStripInner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.channelIndex {
+  font-family: "Orbitron", monospace;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--signal);
+  transition: color 0.25s ease;
+}
+
+.channelStrip:hover .channelIndex {
+  color: var(--ink);
+}
+
+.channelName {
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.channelArrow {
+  position: relative;
+  z-index: 1;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Interactive Systems Hardware Bay */
+.systemsBay {
+  margin-top: 36px;
+  margin-left: -1px;
+  background: var(--void-3);
+  border: 1px solid var(--hairline-strong);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.systemsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.systemTrigger {
+  border: 1px solid var(--hairline-strong);
+  background: var(--void);
+  color: var(--text);
+  padding: 18px 20px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.systemTrigger:hover:not(:disabled) {
+  border-color: var(--signal);
+  background: rgba(45, 226, 230, 0.12);
+  transform: translateX(4px);
+}
+
+.systemTrigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.systemTriggerAccent {
+  border-color: var(--signal);
+  background: linear-gradient(90deg, rgba(45, 226, 230, 0.14), rgba(12, 82, 255, 0.16));
+}
+
+.systemTriggerTitle {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.systemTriggerDesc {
+  display: block;
+  margin-top: 3px;
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.systemTriggerTag {
+  font-family: "Orbitron", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--signal);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   ACT 04: SETLIST // SONG_DATABASE CONSOLE
+   ========================================================================== */
+.songSection {
+  background: var(--void);
+}
+
+.songConsole {
+  position: relative;
+  z-index: 5;
+  margin-top: 44px;
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 0;
+  border-top: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.songDeckLeft {
+  border-right: 1px solid var(--hairline-strong);
+  background: var(--void-2);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.vinylStage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 18px 0 8px;
+}
+
+.holoDisc {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  border-radius: 999px;
+  background:
+    conic-gradient(
+      from 0deg,
+      rgba(45, 226, 230, 0.45),
+      rgba(12, 82, 255, 0.55),
+      rgba(124, 92, 255, 0.45),
+      rgba(4, 6, 12, 0.9),
+      rgba(45, 226, 230, 0.5)
+    );
+  padding: 14px;
+  box-shadow: 0 0 42px rgba(45, 226, 230, 0.18);
+  animation: spinSlow 14s linear infinite;
+}
+
+.holoDiscInner {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background:
+    repeating-radial-gradient(
+      circle at center,
+      rgba(4, 6, 12, 0.96) 0px,
+      rgba(4, 6, 12, 0.96) 5px,
+      rgba(45, 226, 230, 0.14) 6px
+    );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--hairline-strong);
+}
+
+.holoDiscCore {
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  background: var(--void);
+  border: 2px solid var(--signal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Syncopate", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--signal);
+}
+
+.previewTrackBox {
+  margin-top: 20px;
+  width: 100%;
+  border: 1px solid var(--hairline);
+  background: var(--void);
+  padding: 16px;
+  text-align: left;
+}
+
+.previewLabel {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--signal);
+}
+
+.previewTitle {
+  margin: 8px 0 4px;
+  font-size: 19px;
+  font-weight: 900;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.previewArtist {
+  margin: 0;
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.previewCmd {
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: rgba(45, 226, 230, 0.08);
+  border-left: 2px solid var(--signal);
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 11px;
+  color: var(--ice);
+  word-break: break-all;
+}
+
+.pityReactor {
+  border-top: 1px solid var(--hairline);
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pityMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.pityOnline {
+  color: var(--signal);
+  font-weight: 700;
+}
+
+.pityMeterTrack {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.pityMeterFill {
+  height: 100%;
+  background: var(--prism);
+  transition: width 0.5s var(--ease-glide);
+}
+
+.randomBtn {
+  width: 100%;
+  border: 1px solid var(--signal);
+  background: var(--signal);
+  color: var(--ink);
+  padding: 16px 18px;
+  font-family: "Orbitron", "Noto Sans SC", sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.15s ease;
+}
+
+.randomBtn:hover:not(:disabled) {
+  background: var(--ice);
+}
+
+.randomBtn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.randomBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Right Song Ledger */
+.songDeckRight {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--void);
+}
+
+.songToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.songSearchWrap {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  border-right: 1px solid var(--hairline);
+}
+
+.songSearchInput {
+  width: 100%;
+  height: 58px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: "JetBrains Mono", "Noto Sans SC", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  outline: none;
+}
+
+.songSearchInput::placeholder {
+  color: var(--muted);
+}
+
+.songCountBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 20px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--signal);
+  white-space: nowrap;
+}
+
+.songTabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--void-2);
+}
+
+.songTab {
+  border: 0;
+  border-right: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--muted);
+  padding: 13px 18px;
+  font-family: "Orbitron", "Noto Sans SC", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.songTab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.songTabActive {
+  background: var(--signal);
+  color: var(--ink) !important;
+}
+
+.songTabHiddenActive {
+  background: #a855f7;
+  color: #ffffff !important;
+}
+
+.songTabCount {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.songListScroll {
+  height: 540px;
+  overflow-y: auto;
+}
+
+.songRow {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text);
+  padding: 15px 22px;
+  display: grid;
+  grid-template-columns: 54px 1.4fr 1fr auto;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, padding-left 0.18s ease;
+}
+
+.songRow:hover {
+  background: rgba(45, 226, 230, 0.09);
+  padding-left: 28px;
+}
+
+.songRowSecret:hover {
+  background: rgba(168, 85, 247, 0.16);
+}
+
+.songRowIdx {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.songRowTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.songRowSecret .songRowTitle {
+  color: #e9d5ff;
+}
+
+.secretChip {
+  font-family: "Orbitron", monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  padding: 2px 6px;
+  border: 1px solid #c084fc;
+  color: #e879f9;
+}
+
+.songRowArtist {
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.songRowAction {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--signal);
+  white-space: nowrap;
+}
+
+.songEmpty {
+  padding: 88px 24px;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   ACT 05: VISUAL_ARCHIVE — SCROLL-CHOREOGRAPHED CLIP-PATH CINEMA + CONTACT SHEET
+   ========================================================================== */
+.archiveSection {
+  background: var(--void-2);
+  padding-bottom: 0;
+}
+
+.cinemaTimeline {
+  position: relative;
+  height: 360vh;
+  z-index: 4;
+}
+
+.cinemaSticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  align-items: center;
+  padding: 0 var(--gutter);
+  gap: 36px;
+}
+
+.cinemaLeftHud {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cinemaCounter {
+  font-family: "Orbitron", sans-serif;
+  font-size: clamp(54px, 7vw, 118px);
+  font-weight: 900;
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--signal);
+}
+
+.cinemaVideoTitle {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 34px);
+  font-weight: 900;
+  line-height: 1.3;
+  color: #ffffff;
+  min-height: 88px;
+}
+
+.cinemaVideoMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--signal);
+}
+
+.cinemaProgressRail {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.cinemaDotWrap {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cinemaDot {
+  width: 6px;
+  height: 6px;
+  background: var(--muted);
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.cinemaDotActive {
+  width: 16px;
+  height: 16px;
+  background: transparent;
+  border: 1px solid var(--signal);
+  position: relative;
+}
+
+.cinemaDotActive::before,
+.cinemaDotActive::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--signal);
+  transform: translate(-50%, -50%);
+}
+
+.cinemaDotActive::before {
+  width: 1px;
+  height: 10px;
+}
+
+.cinemaDotActive::after {
+  width: 10px;
+  height: 1px;
+}
+
+.cinemaStackStage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 70svh;
+  overflow: hidden;
+  border: 1px solid var(--hairline-strong);
+  background: var(--void);
+}
+
+.cinemaSlide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+.cinemaSlideImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-glide);
+}
+
+.cinemaSlide:hover .cinemaSlideImg {
+  transform: scale(1.04);
+}
+
+.cinemaSlideOverlay {
+  position: absolute;
+  inset: 0;
+  background: var(--void);
+  pointer-events: none;
+}
+
+.cinemaSlideBadge {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  background: rgba(4, 6, 12, 0.88);
+  border: 1px solid var(--signal);
+  color: var(--signal);
+  padding: 6px 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+/* Complete 15-Video Contact Sheet */
+.contactSheetWrap {
+  position: relative;
+  z-index: 5;
+  padding: 56px var(--gutter) 84px;
+  border-top: 1px solid var(--hairline);
+}
+
+.contactSheetHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--signal);
+}
+
+.contactSheetGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+}
+
+.contactCard {
+  position: relative;
+  background: var(--void);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background 0.25s ease;
+}
+
+.contactCard:hover {
+  background: var(--void-3);
+}
+
+.contactThumbWrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #020308;
+}
+
+.contactThumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.86;
+  transition: transform 0.55s var(--ease-glide), opacity 0.3s ease;
+}
+
+.contactCard:hover .contactThumb {
+  transform: scale(1.06);
+  opacity: 1;
+}
+
+.contactDuration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: rgba(4, 6, 12, 0.9);
+  border: 1px solid var(--hairline-strong);
+  padding: 2px 7px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--ice);
+}
+
+.contactBody {
+  padding: 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.contactMeta {
+  display: flex;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--signal);
+}
+
+.contactTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.contactCard:hover .contactTitle {
+  color: var(--signal);
+}
+
+.archiveFallback {
+  padding: 64px var(--gutter);
+  border-top: 1px solid var(--hairline);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* ==========================================================================
+   ACT 06: LOCAL BROADCAST MONITOR + 20-SLAT SHUTTER FINALE + FOOTER
+   ========================================================================== */
+.broadcastSection {
+  background: var(--void);
+  padding-bottom: 0;
+}
+
+.monitorWrap {
+  position: relative;
+  z-index: 5;
+  margin: 40px var(--gutter) 84px;
+  border: 1px solid var(--hairline-strong);
+  background: #000000;
+}
+
+.monitorBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--hairline-strong);
+  background: var(--void-2);
+  font-family: "JetBrains Mono", "Orbitron", monospace;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--signal);
+}
+
+.monitorVideo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #000000;
+}
+
+/* 20-Slat Shutter Curtain Finale (Signature Next_NewUli Closing Sequence) */
+.shutterFinale {
+  position: relative;
+  height: clamp(320px, 58vh, 620px);
+  overflow: hidden;
+  border-top: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.shutterImageWrap {
+  position: absolute;
+  inset: -12% 0;
+  z-index: 1;
+}
+
+.shutterImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 24%;
+  filter: saturate(1.06) contrast(1.05);
+}
+
+.shutterShade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(4, 6, 12, 0.55) 0%, rgba(4, 6, 12, 0.25) 50%, rgba(4, 6, 12, 0.88) 100%);
+}
+
+.shutterSlats {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  pointer-events: none;
+}
+
+.shutterSlat {
+  border-right: 1px solid rgba(45, 226, 230, 0.16);
+  transform-origin: top center;
+}
+
+.shutterCaption {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  padding: 0 var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.shutterCaptionBig {
+  font-family: "Syncopate", sans-serif;
+  font-size: clamp(24px, 5vw, 72px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  text-shadow: 0 6px 32px rgba(4, 6, 12, 0.9);
+}
+
+.shutterCaptionSub {
+  font-family: "Ma Shan Zheng", cursive;
+  font-size: clamp(20px, 2.6vw, 36px);
+  color: var(--signal);
+  letter-spacing: 0.18em;
+}
+
+/* Architectural Footer */
+.footer {
+  position: relative;
+  z-index: 5;
+  padding: 40px calc(var(--gutter) + 72px) 56px var(--gutter);
+  background: var(--void);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+}
+
+.footerCopy {
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.footerLinks {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--ice-muted);
+}
+
+.footerLinks a:hover {
+  color: var(--signal);
+}
+
+.footerCheatHint {
+  text-align: right;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: rgba(45, 226, 230, 0.42);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1120px) {
+  .specimenGrid {
+    grid-template-columns: 1fr 1.6fr;
+  }
+
+  .creditsCol {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .creditsList {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .creditGroup {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .slabLive {
+    width: 72%;
+  }
+
+  .slabSchedule {
+    margin-left: 10%;
+    width: 82%;
+  }
+
+  .songConsole {
+    grid-template-columns: 1fr;
+  }
+
+  .songDeckLeft {
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline-strong);
+  }
+
+  .contactSheetGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .partsLine {
+    grid-template-columns: var(--gutter) 1fr 1fr var(--gutter);
+  }
+
+  .partsLine span:nth-child(n + 5) {
+    display: none;
+  }
+
+  .menuTriggerWrap,
+  .menuCloseBtn {
+    width: 70px;
+    height: 70px;
+  }
+
+  .menuTriggerBtn {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .menuTriggerBtn::before {
+    top: 12px;
+    height: 7px;
+  }
+
+  .menuTriggerBtn::after {
+    bottom: 12px;
+    height: 7px;
+  }
+
+  .menuSlats,
+  .menuContents {
+    width: 100%;
+  }
+
+  .beaconLiveLink {
+    display: none;
+  }
+
+  .heroSideLeft,
+  .heroSideRight {
+    display: none;
+  }
+
+  .heroBgImg {
+    object-position: 28% 12%;
+  }
+
+  .heroStageCenter {
+    grid-template-columns: 1fr;
+    padding-bottom: 72px;
+    gap: 18px;
+  }
+
+  .heroHeadline {
+    font-size: clamp(22px, 6vw, 32px);
+  }
+
+  .heroRightTelemetry {
+    justify-self: stretch;
+    width: 100%;
+    padding: 16px;
+  }
+
+  .btnShutterPrimary,
+  .btnShutterGhost {
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 13px 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .heroMarquee {
+    width: 100%;
+    height: 46px;
+  }
+
+  .heroScrollRail {
+    display: none;
+  }
+
+  .sectionHeader {
+    padding: 0 var(--gutter);
+  }
+
+  .specimenGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .detailCol {
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .detailCard {
+    min-height: 118px;
+    border-bottom: 0;
+    border-right: 1px solid var(--hairline);
+  }
+
+  .detailCardTop {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .detailCardBottom {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .detailCardBottom .cross {
+    display: none;
+  }
+
+  .detailCard:last-child {
+    border-right: 0;
+  }
+
+  .songTab {
+    padding: 10px 12px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .consoleDock {
+    right: 12px;
+    bottom: 56px;
+  }
+
+  .dockToggle {
+    width: 48px;
+    height: 48px;
+    font-size: 8px;
+  }
+
+  .chamberCol {
+    min-height: 520px;
+  }
+
+  .creditsList {
+    grid-template-columns: 1fr;
+  }
+
+  .slabLive,
+  .slabSchedule {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .slabSchedule {
+    grid-template-columns: 1fr;
+  }
+
+  .slabChannelsRow {
+    grid-template-columns: 1fr;
+  }
+
+  .systemsBay {
+    margin-top: -1px;
+    margin-left: 0;
+  }
+
+  .songRow {
+    grid-template-columns: 38px 1fr auto;
+  }
+
+  .songRowArtist {
+    display: none;
+  }
+
+  .cinemaTimeline {
+    height: auto;
+  }
+
+  .cinemaSticky {
+    position: relative;
+    height: auto;
+    grid-template-columns: 1fr;
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .cinemaVideoTitle {
+    min-height: auto;
+  }
+
+  .contactSheetGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer {
+    padding: 36px var(--gutter) 96px;
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .footerCheatHint {
+    text-align: center;
+  }
+}

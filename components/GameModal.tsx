@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { SiteConfig } from '@/app/admin/types';
@@ -40,6 +40,15 @@ export const GameModal: React.FC<GameModalProps> = ({ isOpen, onClose, config })
   const [activeGame, setActiveGame] = useState<string | null>(null);
   const gameCfg = config?.games || {};
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -59,11 +68,13 @@ export const GameModal: React.FC<GameModalProps> = ({ isOpen, onClose, config })
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="game-modal-frame relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-none border border-(--neon-blue) bg-black md:h-[90vh] md:w-[95vw] md:rounded-xl"
+            className="game-modal-frame relative flex h-full min-h-0 w-full max-w-6xl flex-col overflow-hidden rounded-none border border-(--neon-blue) bg-black md:h-[90vh] md:w-[92vw] md:rounded-xl"
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
             {activeGame !== 'namerena' ? (
               <button
+                type="button"
+                aria-label="关闭游戏大厅"
                 onClick={onClose}
                 className="absolute top-4 right-4 z-50 text-red-500 hover:text-white transition-colors"
               >

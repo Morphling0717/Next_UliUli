@@ -244,7 +244,7 @@ export default async function RootLayout({
         <link
           rel="preload"
           as="image"
-          href="/Model.webp"
+          href="/Background.webp"
           fetchPriority="high"
         />
 
@@ -262,7 +262,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syncopate:wght@400;700&family=Noto+Sans+SC:wght@100;400;700&family=Ma+Shan+Zheng&display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@400;700;900&family=Syncopate:wght@400;700&family=Noto+Sans+SC:wght@100;400;500;700;900&family=Ma+Shan+Zheng&display=swap"
           media="print"
           data-async-font="true"
         />
@@ -273,7 +273,7 @@ export default async function RootLayout({
           {/* JS 关闭时（含部分爬虫）回退到普通同步加载，保证字体可用。 */}
           <link
             rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syncopate:wght@400;700&family=Noto+Sans+SC:wght@100;400;700&family=Ma+Shan+Zheng&display=swap"
+            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@400;700;900&family=Syncopate:wght@400;700&family=Noto+Sans+SC:wght@100;400;500;700;900&family=Ma+Shan+Zheng&display=swap"
           />
         </noscript>
 
